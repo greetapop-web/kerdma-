@@ -7,3 +7,5 @@
 - `scene.js` ภาพ · `game.js` ระบบเกม · `sw.js` เล่นแบบไม่มีเน็ต
 
 ฟอนต์ Mitr และ Noto Sans Thai Looped ใช้สัญญาอนุญาต SIL OFL 1.1
+
+เล่นได้ที่ https://greetapop-web.github.io/kerdma-/
