@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>เกิดมาทั้งที</title>
+<meta name="claude:search" content="เกมจำลองชีวิตคนไทยแบบเลือกทางเดิน ผู้เล่นสุ่มเกิดในภาคต่าง ๆ แล้วตัดสินใจตั้งแต่เป็นทารกจนเกษียณ มีห้าโหมด หกอาชีพ เรื่องสุ่มประกอบใหม่ทุกชีวิต เล่นต่อเป็นรุ่นลูกได้ ภาพวาดสีสดใส ตัวหนังสือใหญ่ อ่านง่าย ปรับขนาดได้ Thai life simulation, choose your own story game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="เกิดมาทั้งที"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffb81c">
+<style>
+:root{color-scheme:light dark;--fs:20px;--bg:light-dark(#fff,#22141f);--ink:light-dark(#2a1622,#fff4ea);--soft:light-dark(#5d4653,#dcc6cf);--line:light-dark(#d9c9d1,#5e4455);--btn:light-dark(#fff3d1,#3a2434);--teal:light-dark(#0b6664,#7fdcd5);--rose:light-dark(#b81f4a,#ff9db4);--gold:#ffb81c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.75 "Noto Sans Thai Looped",Sarabun,"Leelawadee UI",Thonburi,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.num{font-family:Mitr,"Noto Sans Thai",Thonburi,sans-serif;font-weight:500}
+h1,h2{line-height:1.4;margin:0;font-size:1.45em;outline:0}h3{font-size:1.1em;margin:1.4em 0 .4em}p{margin:.5em 0;text-wrap:pretty}
+button{color:inherit;cursor:pointer;font-size:1em;line-height:1.5}
+button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>body #top{padding-top:calc(8px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body #main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.ins{margin-top:28px;padding-top:4px;border-top:2px solid var(--line)}.ins ol{list-style:none;margin:0;padding:0}.ins li{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;margin:14px 0}.ins svg{width:96px}.ins [hidden]{display:none}</style></head><body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column}
+#pic{background:var(--gold);line-height:0;position:relative}
+#pic svg{display:block;width:100%;height:clamp(190px,34vh,340px)}
+#top{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--gold);color:#2a1622}
+#top b{font:500 18px/1.3 Mitr,sans-serif}
+#top div{display:flex;gap:6px}
+#top button{min-width:44px;height:44px;border:0;border-radius:10px;background:#fff;color:#2a1622;font-size:17px;padding:0 12px}
+#main{width:100%;max-width:760px;margin:0 auto;padding:18px 18px 40px}
+.who{color:var(--soft);font-size:.86em;margin:0}
+.choice{display:block;width:100%;text-align:start;margin:12px 0 0;padding:14px 18px;border:2px solid var(--line);border-radius:16px;background:var(--btn)}
+.choice small{display:block;font:400 .84em/1.6 "Noto Sans Thai Looped",Thonburi,sans-serif;color:var(--soft)}
+@media(hover:hover){.choice:not(:disabled):hover{border-color:var(--gold)}}.choice:disabled{background:none;border-style:dashed;cursor:not-allowed}
+.go{display:block;width:100%;min-height:58px;margin-top:20px;border:0;border-radius:16px;background:var(--gold);color:#2a1622;font-size:1.1em;padding:10px 18px}
+.hold{margin:0 0 14px;min-height:48px}.choice.pick{border-color:var(--gold);background:var(--gold);color:#2a1622}.pick small{color:#2a1622}
+.alt{background:none;border:2px solid var(--line);color:var(--ink)}
+.eff{list-style:none;padding:0;margin:16px 0 0;border-top:2px solid var(--line)}
+.eff li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.up{color:var(--teal);font-weight:600}.dn{color:var(--rose);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin-top:28px;padding-top:18px;border-top:2px solid var(--line);font-size:.86em}
+.stats div>span{display:flex;justify-content:space-between;flex-wrap:wrap}
+.stats i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.stats i b{display:block;height:100%;background:light-dark(#0f7c7a,#4fbfb8)}.stats .low b{background:#e8416b}
+.cash{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+label{display:block;margin-top:16px}input{width:100%;font:inherit;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.tl{list-style:none;padding:0;margin:0}.tl li{padding:10px 0;border-bottom:1px solid var(--line)}.tl span{color:var(--soft);font-size:.84em;display:block}
+@media(min-width:900px){#app{display:grid;grid-template:auto 1fr/1.05fr 1fr;height:100%}#top{grid-column:1/-1}#pic svg{height:100%}#main{overflow-y:auto;padding:32px 40px 48px;margin:0}}
+</style>
+<div id="app"><header id="top"><b>เกิดมาทั้งที</b><div><button id="snd" aria-label="เปิดหรือปิดเสียง">เสียง: เปิด</button><button id="fz" aria-label="เปลี่ยนขนาดตัวหนังสือ">ตัวหนังสือ: ใหญ่</button></div></header>
+<div id="pic" aria-hidden="true"></div>
+<main id="main"><h1>เกิดมาทั้งที</h1><p>กำลังเปิดเกม</p></main></div>
+<script src="events.js"></script><script src="random.js"></script><script src="lab.js"></script><script src="modes.js"></script><script src="scene.js"></script><script src="install.js"></script><script src="game.js"></script>
+</body></html>

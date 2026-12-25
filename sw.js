@@ -1,0 +1,8 @@
+/* เล่นได้แม้ไม่มีเน็ต: มีเน็ตใช้ไฟล์ล่าสุด ไม่มีเน็ตใช้ไฟล์ที่เก็บไว้ */
+const V='kerdma-0992bfb9',FILES=["./", "index.html", "fonts.css", "manifest.webmanifest", "install.js", "icon-180.png", "icon-192.png", "events.js", "random.js", "lab.js", "modes.js", "scene.js", "game.js", "mitr-thai-400-normal.woff2", "mitr-latin-400-normal.woff2", "mitr-thai-500-normal.woff2", "mitr-latin-500-normal.woff2", "noto-sans-thai-looped-thai-400-normal.woff2", "noto-sans-thai-looped-latin-400-normal.woff2", "noto-sans-thai-looped-thai-600-normal.woff2", "noto-sans-thai-looped-latin-600-normal.woff2"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kerdma-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ const saved=()=>caches.match(e.request,{ignoreSearch:true});
+ if(/\.(woff2|png)$/.test(e.request.url))return e.respondWith(saved().then(r=>r||fetch(e.request)));
+ e.respondWith(Promise.race([fetch(e.request),new Promise((_,x)=>setTimeout(x,4000))]).then(r=>r.ok?r:saved().then(c=>c||r)).catch(()=>saved().then(c=>c||fetch(e.request))))});
