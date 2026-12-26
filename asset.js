@@ -41,7 +41,7 @@ const LN={mom:['พ่อแม่',0,6],bank:['ธนาคาร',.08,8],dark:
 const annu=(p,r,n)=>r?p*r/(1-(1+r)**-n):p/n;
 const famCap=()=>[14000,60000,220000,800000,3200000][S.w??1]*PF()-(S.pgive||0);
 const loanPay=()=>(S.loans||[]).reduce((a,l)=>a+l.pay,0);
-const bankCap=()=>{if(!S.job||S.bad&&S.age-S.bad<7)return 0;const inc=S.inc||wage(S.job),room=inc*.35-loanPay()-(S.mort?price(52000):0);return Math.max(0,Math.min(inc*3,room/annu(1,.08,8)))};
+const bankCap=()=>{if(!S.job||S.bad&&S.age-S.bad<7)return 0;const inc=S.inc||wage(S.job),room=inc*.35-loanPay()-(S.mort?mpay():0);return Math.max(0,Math.min(inc*3,room/annu(1,.08,8)))};
 const darkCap=()=>Math.max(price(60000),(S.inc||C[S.c].w*USD*12*.6)*1.2)-(S.loans||[]).filter(l=>l.k=='dark').reduce((a,l)=>a+l.left,0);
 function borrow(k,need){ /* คืนข้อความเมื่อได้เงิน คืน '' เมื่อไม่ได้ */
  S.loans=S.loans||[];

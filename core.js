@@ -10,7 +10,7 @@ const PF=()=>S.era?0:Math.max(.2,Math.min(7,(C[S.c].w/SAL.th)**.7));
 /* เสียงเบา ๆ */
 let ac;const beep=(...f)=>{if(!U.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.16;o.type='sine';o.frequency.value=q;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.exponentialRampToValueAtTime(.0005,t+.7);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.72)})}catch(e){}};
 /* แทนคำ */
-const words=()=>{const w=ER()?ER().w:{},c=C[S.c]||{};return{n:S.n,p:S.mate?S.mate.n:S.p||S.pal||'เพื่อน',k:S.kids&&S.kids[0]?S.kids[0].n:S.k||'',pal:S.pal||'เพื่อน',pet:S.pet||'',j:S.job?WORK[S.job][0]:'',food:c.food,fest:c.fest,pl:S.pl2||'บ้าน',...w,...S.sl}};
+const words=()=>{const w=ER()?ER().w:{},c=C[S.c]||{};return{n:S.n,p:S.mate?S.mate.n:S.p||S.pal||'เพื่อน',k:S.kids&&S.kids[0]?S.kids[0].n:S.k||'',pal:S.pal||'เพื่อน',pet:S.pet||'',j:S.job?WORK[S.job][0]:'',food:c.food,fest:c.fest,pl:S.pl0||S.pl2||'บ้าน',...w,...S.sl}};
 const sub=t=>{const w=words();for(let i=0;i<3;i++)t=String(t).replace(/\{(\w+)\}/g,(m,k)=>w[k]!=null?w[k]:/^j\d$/.test(k)&&ER()?ER().jobs[k[1]]:m);return t},fill=t=>esc(sub(t));
 const newName=g=>{const pool=(ER()?ER():C[S.c])[g],no=[S.n,S.pal,S.mate&&S.mate.n,S.sl&&S.sl.p2,...(S.kids||[]).map(k=>k.n)];const a=pool.filter(n=>!no.includes(n));return pick(a.length?a:pool)};
 const sg=(v,u='')=>`${v>0?'+':'−'}${Math.abs(v).toLocaleString('en-US')}${u}`,chg=(d,m)=>[...Object.keys(ST).filter(k=>d[k]).map(k=>`${ST[k]} ${sg(d[k])}`),!S.era&&Math.abs(m)>=1?`เงิน ${m>0?'+':'−'}${money(Math.abs(m))}`:''].filter(Boolean).join(' · '),say=(t,o)=>{S.log.unshift({a:S.age,t,...o});if(S.log.length>260)S.log.length=260};
@@ -25,7 +25,7 @@ function born(o={}){
  S={v:2,view:'birth',mode:o.mode||'world',c,c0:c,g,w,by:o.by||2026,age:0,gen:o.gen||1,from:o.from||'',city:R()<.5?1:0,seed:1+Math.floor(R()*9999),
   he:60+R()*22,ha:55+R()*18,sk:14+R()*10+w*1.5,fr:38+R()*14,m:0,kids:[],log:[],seen:[],f:{},sl:{},used:[],w8:[],last:0,en:80,sx:{},later:[],yc:{},yn:0,as:[],loans:[],dl:{},job:'',hb:{},way:{},done:{}};
  if(o.era){Object.assign(S,o.era);S.view='birth';S.plan=o.era.pl;delete S.pl;S.i=0;const e=ER();S.c='';S.n=pick(e[g]);S.p=pick([...e.f,...e.m].filter(n=>n!=S.n));S.f={}}
- else{S.n=o.n||pick(C[c][g]);S.pl2=C[c].pl[S.city];S.m=rd(WE[w][1]*PF())+(o.m||0)}
+ else{S.n=o.n||pick(C[c][g]);S.pl2=S.pl0=C[c].pl[S.city];S.city0=S.city;S.m=rd(WE[w][1]*PF())+(o.m||0)}
  S.era?S.bio=EB[S.era][0]:place(S);S.hs=S.era?EB[S.era][1]:C[c].hs;S.tone=S.era?EB[S.era][2]:+pick(C[c].sk.split(''));S.hair=S.tone>=3||/01/.test(String(S.tone))&&!/us|uk|de|fr|pl|ru|au|ca|es|it/.test(c)?0:pick([0,1,2,3]);
  S.mom={};S.momA=19+Math.floor(R()*18);S.dad={};S.dadA=S.momA+Math.floor(R()*7);if(S.era||R()<.07)S.dad=R()<.85?{}:null;S.sib=pick([0,0,1,1,2,3]);{const up=Math.max(0,19+S.sib*3-S.momA);S.momA+=up;S.dadA+=up}
  const T=pick(['ตอนเช้ามืด','ตอนบ่ายที่ลมนิ่ง','กลางดึก','ตอนที่ฝนเพิ่งหยุด','ตอนที่ไฟดับทั้งย่าน','ตอนเที่ยงของวันธรรมดา']);
@@ -34,14 +34,14 @@ function born(o={}){
 }
 /* ภูมิประเทศตามที่อยู่ [ชนบท, เมือง] */
 const PB={ir:['desert','mountain'],ke:['highland','savanna'],tz:['savanna','coast'],co:['highland','mountain'],br:['coast','tropic'],ma:['mountain','desert'],it:['highland','coast'],za:['savanna','coast'],gh:['tropic','coast'],ng:['savanna','coast'],kz:['steppe','mountain'],mg:['highland','coast'],sn:['savanna','coast'],lk:['highland','coast'],au:['desert','coast'],kr:['coast','mountain'],es:['highland','coast'],mz:['coast','coast'],us:['plain','temperate'],ca:['snow','temperate'],pe:['highland','desert']};
-const place=s=>{s.bio=PB[s.c]?PB[s.c][s.city?1:0]:C[s.c].bio};
+const place=s=>{const q=ctOf(s);if(q){s.bio=q.b;return}s.bio=PB[s.c]?PB[s.c][s.city?1:0]:C[s.c].bio};
 const EB={siam:['rice','stilt',2],edo:['coast','wood',0],london:['temperate','wood',0],egypt:['desert','adobe',3],pompeii:['volcano','adobe',1],ming:['rice','wood',0],mali:['desert','adobe',5],inca:['snowpeak','adobe',2],joseon:['mountain','hut',0],paris:['temperate','brick',0],dayton:['plain','wood',0],berlin:['temperate','block',0]};
 
 /* ---------- ความสัมพันธ์และเหตุการณ์ชีวิต ---------- */
 const wed=s=>{s.mate={n:s.sl.p2,g:C[s.c][`f`].includes(s.sl.p2)?'f':'m',a:Math.max(18,s.age-4+Math.floor(R()*9)),y:0}},part=s=>{s.mate=null;delete s.f.wed;s.f.rest=1;s.restA=s.age+3};
 const born1=(s,a=0)=>{s.kids.push({n:s.sl.k0,g:s.sl.g0,a})};
 const quit=s=>{s.f.ret=1;s.exj=s.job;s.job=''};
-const move=(s,k)=>{const fx=(s.as||[]).filter(a=>!/gold|art|craft|drink|cash/.test(a.k));if(fx.length){const v=fx.reduce((x,a)=>x+a.v*.9,0);s.m+=v;s.as=s.as.filter(a=>!fx.includes(a));say(`คุณขาย${fx.map(a=>a.n).join(' ')}ก่อนย้าย ได้เงินมา ${short(v)}`)}if(s.f.house||s.rent){const v=Math.max(0,(s.f.house?s.hv||0:0)+(s.rent||0)*HOUSE*PF()-(s.mort||0)*price(52000)*.8);s.m+=v;delete s.f.house;s.hv=0;s.rent=0;s.mort=0;say(`คุณขายบ้านก่อนย้าย ได้เงินมา ${money(v)}`)}s.moved=k!=s.c0?1:0;s.c=k;s.hs=C[k].hs;s.city=s.moved?1:0;s.pl2=C[k].pl[s.city];place(s)};
+const move=(s,k)=>relo(s,k,k==s.c0?null:0,'sell');
 function jobPick(s,chg){
  const ok=Object.keys(WORK).filter(k=>k!=s.job&&s.sk>=WORK[k][2]&&(!WORK[k][3]||WORK[k][3](s))&&(!/doc|eng|nurse|lab|teach/.test(k)||s.f.uni));
  let a=ok.sort((x,y)=>WORK[y][2]-WORK[x][2]);const hi=a.filter(k=>WORK[k][2]>40).sort(()=>R()-.5).slice(0,chg?1:3),lo=a.filter(k=>WORK[k][2]<=40).sort(()=>R()-.5).sort((x,y)=>(C[s.c].gdp<14000&&!s.city)*((y=='farm')-(x=='farm')));a=[...hi,...lo].slice(0,chg?2:5);
@@ -98,13 +98,13 @@ function books(){
  if(S.exp){if(S.mate&&S.f.wed){const o=S.mate.a>=OLDJ,j=jn(S.mate.j);inn(`${S.mate.n} คู่ชีวิต ${o?'(อดีต'+j+')':'('+j+')'}`,mateIn(),1,`${o?'บำนาญ':'เงินเดือน'}ราว ${short(wage(S.mate.j)*(o?.35:1)/12)} แบ่งมารวม ${o?35:22}%`)}
   for(const k of S.kids)if(kidIn(k))inn(`${k.n} ลูก${k.g=='f'?'สาว':'ชาย'} (${jn(k.j)})`,kidIn(k),1,`เงินเดือนราว ${short(wage(k.j)/12)} ช่วยที่บ้าน ${rd(kidIn(k)/wage(k.j)*100)}%`);
   const n=S.kids.filter(k=>!k.j).length;if(n)out(`เลี้ยงลูก ${n} คน`,Math.max(price(9000),(S.inc||avg)*.07)*n,1);if(S.pet)out(`อาหาร${S.petK||'หมา'}`,price(1800),1);
-  if(S.mort)out(`ผ่อนบ้าน (เหลือ ${S.mort} ปี)`,price(52000),1);if(S.debt>0&&S.job)out('ใช้หนี้',Math.min(S.debt,price(18000)),1);
+  if(S.mort)out(`ผ่อน${homeN()} (เหลือ ${S.mort} ปี)`,mpay(),1);if(S.debt>0&&S.job)out('ใช้หนี้',Math.min(S.debt,price(18000)),1);
   for(const a of S.as||[])if(yOf(a))inn(a.n,earn(a));for(const l of S.loans||[])out('ผ่อน'+LN[l.k][0],Math.min(l.pay,l.left*(1+(l.r||0))));const v=INV[S.inv||'cash'];inn(`ผลจาก${v[0]} (โดยเฉลี่ย)`,S.m*v[2])}
  if(g){const F=S.fo&&FOCUS[g].find(x=>x[0]==S.fo);if(F&&F[2].m)(F[2].m>0?inn:out)('จุดเน้น '+F[1],Math.abs(F[2].m)*pf*.8);
   for(const h of HAB[g]){const q=S.hb[h[0]];if(!q||h[4]&&!h[4](S)||h[0]=='par'&&!S.mom&&!S.dad)continue;(h[2]<0?inn:out)(h[1]+(q==3?' (ทุก 3 ปี)':''),Math.abs(h[2])*pf/q)}
   if(S.exp)for(const k in WAY){const e=WAY[k][1][way(k)];if(e[1].m)(e[1].m>0?inn:out)(WAY[k][0]+' '+e[0],Math.abs(e[1].m)*pf)}}
- A.push([S.exp?'เงินเก็บ · '+INV[S.inv||'cash'][0]:'เงินของครอบครัว',S.m]);if(S.f.house)A.push(['บ้านที่อยู่',S.hv||0]);for(const a of S.as||[])A.push([a.n,a.v]);
- if(S.mort)D.push(['หนี้ผ่อนบ้าน',S.mort*price(52000)*.8]);if(S.debt>0)D.push(['หนี้เรียน',S.debt]);for(const l of S.loans||[])D.push(['หนี้'+LN[l.k][0],l.left]);
+ A.push([S.exp?'เงินเก็บ · '+INV[S.inv||'cash'][0]:'เงินของครอบครัว',S.m]);if(S.f.house)A.push([(homeK(S)=='old'?homeN():homeN()+'ที่อยู่')+(S.at?' '+S.at:''),S.hv||0]);for(const a of S.as||[])A.push([a.n,a.v]);
+ if(S.mort)D.push(['หนี้ผ่อน'+homeN(),mdebt()]);if(S.debt>0)D.push(['หนี้เรียน',S.debt]);for(const l of S.loans||[])D.push(['หนี้'+LN[l.k][0],l.left]);
  const t=a=>a.reduce((x,y)=>x+y[1],0);return{I,O,A,D,i:t(I),o:t(O),net:t(A)-t(D)}}
 /* ---------- หนึ่งปีผ่านไป ---------- */
 const way=k=>(S.way||{})[k]??wayDef(k),stage=(a=S.age)=>a<6?null:S.era?'hist':a<13?'kid':a<20?'teen':a<60?'adult':'old';
@@ -153,10 +153,10 @@ const gOf=n=>S.g==='f'&&n==S.n||n!=S.n&&(ER()?ER():C[S.c0]).f.includes(n)||S.c&&
 const who=(k,a,g,c,o)=>({k:k+S.seed,a,g,s:S.tone,w:WEST()?1:0,c,j:'',md:1,...o});
 const ME=()=>who('me',S.age,S.g,S.job=='lab'?'#e8f0f2':['#e07a5a','#d8a24a','#7a9ad0','#5fae8a'][S.seed%4],{me:1,h:S.hair,j:S.job,md:S.view=='end'?1:S.he<25||S.ha<38?0:S.ha>66?2:1});
 const PP={mom:()=>S.mom&&who('mom',S.momA,'f','#6fa86a'),dad:()=>S.dad&&who('dad',S.dadA,'m','#5a7ab0'),sib:(i=0)=>{famFix();const b=S.sibs[i];return b&&!b.x?who(i?b.n:'sib',S.age+b.d,b.g,['#c0a050','#b07a9a','#6a9a8a'][i%3]):null},mate:()=>S.mate?who(S.mate.n,S.mate.a,S.mate.g,'#4aa0a8',{md:2}):S.f.mate?who(S.p,S.age,S.g=='f'?'m':'f','#4aa0a8',{md:2}):null,kid:k=>who(k.n,k.a,k.g,['#c98ac0','#7ab0d8','#d8b45a','#8ac08a'][k.n.length%4],{md:2}),pal:()=>S.pal&&who(S.pal,S.age,gOf(S.pal),'#a07ac8',{md:2})};
-const people=()=>{const p=[];if(S.age<21){p.push(PP.mom(),ME(),PP.dad());if(S.sib&&S.age<17)p.push(PP.sib())}else{if(S.momA>72)p.push(PP.mom());p.push(ME(),PP.mate());S.kids.filter(k=>k.a<20).slice(0,4).forEach(k=>p.push(PP.kid(k)))}return p.filter(Boolean)};
+const people=()=>{const p=[];if(S.age<21){p.push(PP.mom(),ME(),PP.dad());if(S.sib&&S.age<17)p.push(PP.sib())}else{if(S.momA>72&&!S.moved)p.push(PP.mom());p.push(ME(),PP.mate());S.kids.filter(k=>k.a<20).slice(0,4).forEach(k=>p.push(PP.kid(k)))}return p.filter(Boolean)};
 const FC={};let fcN=0;const pt=(p,z=48)=>{if(!p)return'';const id='f'+(fcN++%400);FC[id]=p;return`<canvas class="pt" data-pt="${id}" width="24" height="26" style="width:${z}px;height:${rd(z*26/24)}px" aria-hidden="true"></canvas>`};
 const paint=r=>r.querySelectorAll('[data-pt]').forEach(c=>FC[c.dataset.pt]&&PIX.face(c,FC[c.dataset.pt]));
-const cap=()=>{const a=[S.era?ER().name:`${C[S.c].name} ${S.pl2}`],w=[];if(S.job)w.push(WORK[S.job][0]);else if(S.exj)w.push('อดีต'+WORK[S.exj][0]);else if(S.hj)w.push(S.hj);if(S.age<21&&(S.mom||S.dad))w.push(`อยู่กับ${[S.mom&&'แม่',S.dad&&'พ่อ'].filter(Boolean).join('และ')}`);if(S.mate)w.push(`อยู่กับ ${S.mate.n}`);const y=S.kids.filter(k=>k.a<20).length;if(y)w.push(`ลูก ${y} คน`);if(S.pet)w.push(`กับ${S.petK||'หมา'}ชื่อ${S.pet}`);return a.concat(w.length?w.join(' '):[]).map(esc).join('<br>')};
+const cap=()=>{const a=[S.era?ER().name:`${C[S.c].name} ${homeTxt()}`],w=[];if(S.job)w.push(WORK[S.job][0]);else if(S.exj)w.push('อดีต'+WORK[S.exj][0]);else if(S.hj)w.push(S.hj);if(S.age<21&&(S.mom||S.dad))w.push(`อยู่กับ${[S.mom&&'แม่',S.dad&&'พ่อ'].filter(Boolean).join('และ')}`);if(S.mate)w.push(`อยู่กับ ${S.mate.n}`);const y=S.kids.filter(k=>k.a<20).length;if(y)w.push(`ลูก ${y} คน`);if(S.pet)w.push(`กับ${S.petK||'หมา'}ชื่อ${S.pet}`);return a.concat(w.length?w.join(' '):[]).map(esc).join('<br>')};
 let hold=0,adv=null,lt=0,acc=0,scan=0,front='',cardId='';
 const line=(l,n)=>`<div class="ln${l.key?' key':''}${n?' new':''}"><time>${l.a?l.a+' ปี':'เกิด'}</time><div>${l.ch?`<small>${esc(l.ch)}</small>`:''}<p>${esc(l.t)}</p>${l.d?`<small class="fx${l.d.includes('+')?'':' neg'}">${esc(l.d)}</small>`:''}${l.f?`<button class="fb" data-fact="${l.f}">เรื่องจริงในประวัติศาสตร์</button>`:''}</div></div>`;
 function render(){
@@ -204,7 +204,7 @@ const stop=()=>S.view!='live'||S.dec||$('dlg').open||document.hidden||U.pause;
 function frame(n){
  requestAnimationFrame(frame);const dt=Math.min(120,n-lt||0);lt=n;const t=still?1:n/1000;
  if(n-lastDraw>(S.view=='live'||S.view=='end'?110:50)){lastDraw=n;
-  if(S.view=='live')PIX.scene($('cv'),{age:S.age,bio:S.bio,hs:S.hs,seed:S.seed+(S.moved?77:0),city:S.city,people:people(),pet:S.pet,petK:S.petK},t);
+  if(S.view=='live')PIX.scene($('cv'),{age:S.age,bio:S.bio,hs:homeK(S)=='condo'?'condo':S.at&&!S.f.house&&lvl(S)>1?'block':S.hs,seed:S.seed+(S.at||'').length*77,city:S.city,people:people(),pet:S.pet,petK:S.petK},t);
   else if(S.view=='end'&&$('cv2'))PIX.scene($('cv2'),{age:90,f:1,bio:S.bio,hs:S.hs,seed:S.seed,city:S.city,people:[],pet:''},t);
   else if($('map')){if(scan){const k=Object.keys(C);PIX.world($('map'),t,k[Math.floor(n/70)%k.length],1);if(n>scan){scan=0;$('bx').style.visibility='';beep(523,784)}}else PIX.world($('map'),t,S.view=='birth'?(S.era?ES[S.era]:S.c):'')}}
  if(S.view=='live'&&S.dec&&U.auto&&!$('dlg').open&&!U.pause&&!document.hidden){hold-=dt*U.spd;if(!S.au){S.au=1;hold=2400+$('card').textContent.length*12}else if(hold<=0){S.au=0;const a=choices().map((c,i)=>[c,i]).filter(([c])=>okCh(c));choose(pick(a)[1]);render()}return}
@@ -235,7 +235,7 @@ function sheet(){
 function put(h){$('db').innerHTML=h;dlg.classList.remove('tight');if(dlg.scrollHeight>dlg.clientHeight+1)dlg.classList.add('tight')}
 function show(k,h){kind=k;if(!dlg.open)dlg.showModal();h?put(h):sheet();dlg.scrollTop=0;const q=$('db').querySelector('h2');q&&q.focus({preventScroll:true})}
 function act(id,sure){
- const d=DOS.find(x=>x.id==id);if(!d||why(d))return;if(id=='loan'){tab='inv';iv={s:'loan',id:'',cash:0};msg='';return}if(d.ask&&!sure){pk=id;return}pk=null;S.sl={};if(d.c){const k=d.c(S);if(k&&k.n)S.sl.k=k.n}if(d.pre)d.pre(S);
+ const d=DOS.find(x=>x.id==id);if(!d||why(d))return;if(id=='move'){gv={r:-1,c:'',i:''};return goShow()}if(id=='loan'){tab='inv';iv={s:'loan',id:'',cash:0};msg='';return}if(d.ask&&!sure){pk=id;return}pk=null;S.sl={};if(d.c){const k=d.c(S);if(k&&k.n)S.sl.k=k.n}if(d.pre)d.pre(S);
  const m0=S.m,name=sub(d.n),ex=[];if(!S.era&&d.m)S.m-=PR(d.m);S.en=Math.min(enMax(),S.en-d.w);
  if(d.open){S.yc[id]=1;const t=typeof d.open=='function'?d.open(S):d.open;if(t=='baby'){delete S.f.nokid;S.kidw=0}dlg.close();open1(DEC[t]);return render()}
  const lv=(S.sx[d.s]||0),W=d.o.map((o,i)=>i?o[0]:o[0]*(1+Math.min(lv,8)*.18));let o;if(d.luck)o=d.o.find(x=>x[3]&&R()<x[3].p)||d.o[d.o.length-1];else{let q=R()*W.reduce((a,b)=>a+b,0);o=d.o.find((x,i)=>(q-=W[i])<0)||d.o[0]}
@@ -258,7 +258,7 @@ const xfer=t=>show('xfer',`${head('ย้ายเซฟ')}<p>ใช้ตอน
 async function moveSave(z){if(z=='copy'){let o='';try{o=localStorage.getItem('kerdma1')||''}catch(e){}const t='KERDMA'+JSON.stringify({S,U,o});try{await navigator.clipboard.writeText(t);xfer('คัดลอกแล้ว เปิดแอปโน้ตแล้ววางเก็บไว้ได้เลย')}catch(e){xfer('คัดลอกให้เองไม่ได้ แตะค้างที่ช่องด้านบน เลือกทั้งหมด แล้วคัดลอก');$('sv').value=t}return}
  const t=$('sv').value.trim();try{const o=JSON.parse(t.slice(t.indexOf('{')));if(!t.startsWith('KERDMA')||!o.S||!o.U)throw 0;U={...U,...o.U};S=mend(o.S.view?o.S:{view:'home'});U.hold=mend(U.hold);if(o.o)try{localStorage.setItem('kerdma1',o.o)}catch(e){}U.pause=true;front='';dlg.close();render()}catch(e){xfer('อ่านเซฟนี้ไม่ได้ ลองคัดลอกใหม่ให้ครบทั้งข้อความ')}}
 /* เซฟจากรุ่นก่อนหน้า: เติมค่าใหม่ และตั้งชื่อสัตว์เลี้ยงให้เข้ากับประเทศ */
-function mend(s){if(!s||!s.log)return s;s.en??=70;s.sx||={};s.later||=[];s.yc||={};s.yn||=0;s.as||=[];s.loans||=[];while(s.rent>0){s.rent--;const v=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.as.push({id:'room',k:'flat',n:'ห้องเช่าหนึ่งหลัง',v,c:v,b:s.age,q:.6,y:.047})}if(s.f.house&&!s.hv&&s.c)s.hv=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.done||={};if(s.pet&&!s.petK&&!s.era){const o=s.pet,[n,k]=petPick(s);s.petK=k;if(s.c!='th'){s.pet=n;s.log.forEach(l=>{l.t=l.t.split(o).join(n)})}}if(!s.era&&s.c)place(s);return s}
+function mend(s){if(!s||!s.log)return s;s.en??=70;s.sx||={};s.later||=[];s.yc||={};s.yn||=0;s.as||=[];s.loans||=[];while(s.rent>0){s.rent--;const v=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.as.push({id:'room',k:'flat',n:'ห้องเช่าหนึ่งหลัง',v,c:v,b:s.age,q:.6,y:.047})}if(s.f.house&&!s.hv&&s.c)s.hv=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.done||={};if(!s.era&&s.c&&!s.pl0){s.pl0=s.moved?C[s.c0].pl[0]:s.pl2;s.city0=s.moved?0:s.city;if(s.f.house)s.home={k:'house'}}if(s.pet&&!s.petK&&!s.era){const o=s.pet,[n,k]=petPick(s);s.petK=k;if(s.c!='th'){s.pet=n;s.log.forEach(l=>{l.t=l.t.split(o).join(n)})}}if(!s.era&&s.c)place(s);return s}
 const oldSave=()=>{try{return/^http/.test(location.protocol)&&!window.claude&&!!localStorage.getItem('kerdma1')}catch(e){return false}};
 const kin=()=>{famFix();const A=[],y=a=>`อายุ ${a} ปี`,r=(p,a,b,c)=>A.push(`<div>${pt(p,46)||'<span style="width:46px;flex:none"></span>'}<span style="flex:1;min-width:0"><b>${a}</b><small>${b}</small>${c?`<small class="jb">${esc(c)}</small>`:''}</span></div>`);
  r(ME(),`${esc(S.n)} (คุณ)`,y(S.age),S.job?jn(S.job):S.exj?'อดีต'+jn(S.exj):S.hj||(S.era||S.age<6?'':S.age<S.wait||S.age<18?'กำลังเรียน':'ยังไม่มีงาน'));
@@ -286,10 +286,10 @@ $('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.datas
 $('fin').onclick=finance;$('mb').onclick=menu;$('pic').onclick=$('me').onclick=kin;
 $('log').onclick=e=>{const b=e.target.closest('[data-fact]');b&&fact(b.dataset.fact)};
 $('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!=null){choose(+b.dataset.c);render()}else if(b.dataset.h=='ask')ask();else{U.auto=true;U.pause=false;S.au=0;render()}};
-dlg.addEventListener('click',e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)return dlg.close();if(d.z)return moveSave(d.z);if(d.ft){ft=d.ft;finance();return $('db').querySelector(`[data-ft=${ft}]`).focus()}
+dlg.addEventListener('click',e=>{if(e.target==dlg)return dlg.close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)return dlg.close();if(d.z)return moveSave(d.z);if(d.g)return goDo(d.g);if(d.ft){ft=d.ft;finance();return $('db').querySelector(`[data-ft=${ft}]`).focus()}
  if(d.fact)return fact(d.fact);if(d.go){dlg.close();return start0({c:d.go,mode:'pick'},1)}
  if(d.k){const k=d.k;if(k=='home'){dlg.close();return home()}if(k=='xfer')return xfer();if(k=='kin')return kin();if(k=='book')return book();if(k=='old'){location.href='old/';return}if(k=='auto'){U.auto=!U.auto;S.au=0}if(k=='fz'){U.fz=(U.fz+1)%3;front=''}if(k=='snd'){U.snd=!U.snd;beep(523)}document.documentElement.style.setProperty('--fs',FZ[U.fz][1]+'px');render();menu();const q=$('db').querySelector(`[data-k=${k}]`);q&&q.focus();return}
- if(kind!='sheet')return;let k;if(d.t){tab=d.t;pk=null;msg='';k='t="'+d.t}else if(d.f){S.fo=S.fo==d.f?'':d.f;beep(587);k='f="'+d.f}else if(d.h){cyc(d.h);beep(587);k='h="'+d.h}else if(d.w){S.way[d.w.slice(0,-1)]=+d.w.slice(-1);beep(587);k='w="'+d.w}else if(d.v){msg='';invest(d.v);beep(587);k='v="'+d.v}else if('is'in d||'ii'in d||d.ia||d.l||d.lc){investDo(d);beep(587);k='t="inv'}else if(d.q){cat=d.q;msg='';k='q="'+d.q}else if('n'in d){msg='';if(!d.n)pk=null;else act(d.n,d.y);k=pk?'t="now':'n="'+(d.n||'')}
+ if(kind!='sheet')return;let k;if(d.t){tab=d.t;pk=null;msg='';k='t="'+d.t}else if(d.f){S.fo=S.fo==d.f?'':d.f;beep(587);k='f="'+d.f}else if(d.h){cyc(d.h);beep(587);k='h="'+d.h}else if(d.w){S.way[d.w.slice(0,-1)]=+d.w.slice(-1);beep(587);k='w="'+d.w}else if(d.v){msg='';invest(d.v);beep(587);k='v="'+d.v}else if('is'in d||'ii'in d||d.ia||d.l||d.lc){investDo(d);beep(587);k='t="inv'}else if(d.q){cat=d.q;msg='';k='q="'+d.q}else if('n'in d){msg='';if(!d.n)pk=null;else act(d.n,d.y);if(kind=='go')return;k=pk?'t="now':'n="'+(d.n||'')}
  if(!dlg.open)return;
  sheet();save();const q=k&&dlg.querySelector(`[data-${k}"]`);q&&q.focus({preventScroll:true})});
 dlg.addEventListener('close',()=>{if(S.view=='live')render()});
