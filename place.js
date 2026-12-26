@@ -49,21 +49,23 @@ au|ซิดนีย์:3:coast|เมลเบิร์น:3:temperate|เพ�
 pl|วอร์ซอ:3:temperate|คราคูฟ:2:temperate|กดัญสก์:2:coast|ซาโกปาเน:1:snowpeak
 kr|โซล:3:temperate|ปูซาน:3:coast|แทจอน:2:mountain|คย็องจู:1:highland
 la|เวียงจันทน์:2:rice|หลวงพระบาง:2:mountain|ปากเซ:2:tropic|วังเวียง:1:mountain
-mz|มาปูโต:3:coast|ไบรา:2:coast|นัมปูลา:2:savanna|อิลฮาเดโมซัมบิก:1:coast`.split('\n').forEach(l=>{const[k,...a]=l.split('|');CT[k]=a.map(x=>{const[n,z,b]=x.split(':');return{n,z:+z,b}})});
-const REG=[['เอเชียตะวันออก','cn jp kr'],['อาเซียน','th vn la kh mm my id ph'],['เอเชียใต้และกลาง','in pk bd np lk uz kz'],['ตะวันออกกลาง','tr ir iq sa eg ma'],['แอฟริกา','ng cd et tz ug ke za gh sn mg mz'],['ยุโรป','uk fr de it es pl ru'],['อเมริกาและออสเตรเลีย','us ca mx br co pe ar au']],regOf=k=>REG.findIndex(r=>r[1].split(' ').includes(k));
+mz|มาปูโต:3:coast|ไบรา:2:coast|นัมปูลา:2:savanna|อิลฮาเดโมซัมบิก:1:coast
+mn|อูลานบาตาร์:3:mountain|ดาร์คาน:2:steppe|เอร์เดเนต:2:mountain|เซตเซร์เลก:1:steppe
+ne|นีอาเม:3:savanna|ซินเดอร์:2:savanna|อากาเดซ:2:desert|บิลมา:1:desert`.split('\n').forEach(l=>{const[k,...a]=l.split('|');CT[k]=a.map(x=>{const[n,z,b]=x.split(':');return{n,z:+z,b}})});
+const REG=[['เอเชียตะวันออก','cn jp kr mn'],['อาเซียน','th vn la kh mm my id ph'],['เอเชียใต้และกลาง','in pk bd np lk uz kz'],['ตะวันออกกลาง','tr ir iq sa eg ma'],['แอฟริกา','ng ne cd et tz ug ke za gh sn mg mz'],['ยุโรป','uk fr de it es pl ru'],['อเมริกาและออสเตรเลีย','us ca mx br co pe ar au']],regOf=k=>REG.findIndex(r=>r[1].split(' ').includes(k));
 const ctOf=s=>s.at&&(CT[s.c]||[]).find(x=>x.n==s.at),lvl=s=>{const c=ctOf(s);return c?c.z:s.city?3:1};
 const hasCondo=s=>lvl(s)>1,HM=s=>{const c=ctOf(s);return c?[,.65,1,1.4][c.z]:1};
 const mpay=()=>S.mp||price(52000),mdebt=()=>(S.mort||0)*mpay()*.8;
 const homeK=s=>s.f.house?(s.home||{}).k||'house':(s.home||{}).k||'born',homeN=()=>({condo:'คอนโด',old:'บ้านเดิมของครอบครัว'})[homeK(S)]||'บ้าน';
 /* ข้อความบอกที่อยู่ปัจจุบัน */
-const homeTxt=()=>{const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'?'บ้านของตัวเอง'+w:k=='condo'?'คอนโดของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
+const homeTxt=()=>{if(nmd(S))return nmTxt();const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'?'บ้านของตัวเอง'+w:k=='condo'?'คอนโดของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
 /* บ้านหลังเดิม: ขาย หรือเก็บไว้ปล่อยเช่า */
 const canLet=()=>S.f.house&&!S.mort&&(S.as||[]).length<9;
 function leaveHome(let_){if(!S.f.house)return;const n=homeN(),v=S.hv||0;
  if(let_&&canLet()){S.as.push({id:'room',k:'flat',n:`${n.slice(0,5)=='บ้านเ'?'บ้าน':n}${S.at?'ใน'+S.at:'หลังเก่า'}ให้เช่า`,v,c:v,b:S.age,q:.6,y:.047});say(`คุณปล่อย${n}ให้คนอื่นเช่า และเขียนวิธีเปิดก๊อกน้ำที่ฝืดไว้ให้หนึ่งแผ่น`)}
  else{const g=Math.max(0,v-mdebt());S.m+=g;say(`คุณขาย${n}หลังเดิม แล้วเดินดูทุกห้องอีกรอบก่อนคืนกุญแจ`,{key:1,d:'เงิน +'+money(rd(g))})}
  delete S.f.house;S.hv=0;S.mort=0;S.mp=0;S.home={k:'rent'}}
-function getHome(k,base,loan){const m=HM(S);leaveHome(0);S.f.house=1;S.home={k};S.hv=price(base*m);if(loan){S.mort=15;S.mp=price(base*m*.058)}}
+function getHome(k,base,loan){if(nmd(S))nomLeave(1);const m=HM(S);leaveHome(0);S.f.house=1;S.home={k};S.hv=price(base*m);if(loan){S.mort=15;S.mp=price(base*m*.058)}}
 /* ย้าย: i = ลำดับเมือง หรือ null = กลับบ้านเกิด */
 function relo(s,k,i,how){
  if(k!=s.c){const fx=(s.as||[]).filter(a=>/shop|herd|field|ride|boat/.test(a.k));if(fx.length){const v=fx.reduce((x,a)=>x+a.v*.9,0);s.m+=v;s.as=s.as.filter(a=>!fx.includes(a));say(`คุณขาย${fx.map(a=>a.n).join(' ')}ก่อนย้าย ได้เงินมา ${short(v)}`)}}
@@ -73,7 +75,7 @@ function relo(s,k,i,how){
 
 /* ---------- ซื้อบ้านหรือคอนโด ---------- */
 DEC.house.t='ที่อยู่ที่มีชื่อคุณ';DEC.house.x='{hx}';DEC.house.again=1;
-DEC.house.c=s=>s.job&&!s.f.house&&!s.f.nohome&&s.age>=30;
+DEC.house.c=s=>!nmd(s)&&s.job&&!s.f.house&&!s.f.nohome&&s.age>=30;
 DEC.house.pre=s=>{s.sl.hx=(s.f.house?`ตอนนี้คุณอยู่${homeTxt()} ถ้าซื้อที่ใหม่ ที่เดิมจะถูกขายให้ `:'')+(hasCondo(s)?`คุณเดินดูทั้งบ้านและคอนโด${s.at?'ใน'+s.at:''} มีสองที่ที่อยากกลับไปดูอีกรอบ`:`${s.at||'แถวนี้'}ยังไม่มีคอนโด แต่มีบ้านหลังหนึ่งที่คุณเดินผ่านบ่อย ๆ วันนี้มันติดป้ายขาย`)};
 DEC.house.ch=s=>{const m=HM(s),h=HOUSE*m,c=620000*m,own=s.f.house;return[
  {t:'ซื้อบ้าน จ่ายสด',cost:h,r:'คืนแรกไม่มีเฟอร์นิเจอร์เลย เสียงฝีเท้าก้องไปทั้งบ้าน',e:{ha:14},do:()=>getHome('house',HOUSE)},
@@ -103,6 +105,6 @@ function goDo(g){beep(587);const a=g[0],v=g.slice(1);
  if(a=='b'){if(gv.i!=='')gv.i='';else gv.c='';return goShow()}
  const k=gv.c||S.c,co=goCost(k);if(S.m<co||S.yc.move||gv.i==='')return;S.yc.move=1;S.en-=30;S.sl={};const m0=S.m,ab=k!=S.c;
  if(R()>visa(k)){S.m-=co*.2;S.dl=bump({ha:-5});dlg.close();say(`สถานทูต${C[k].name}ส่งซองกลับมา ข้างในมีกระดาษหนึ่งแผ่นกับคำว่าเสียใจด้วย ปีหน้ายื่นใหม่ได้`,{key:1,ch:'ขอย้ายไป'+C[k].name,d:chg(S.dl,S.m-m0)});return render()}
- S.m-=co;const to=gv.i=='b'?null:gv.i,home_=to==null;relo(S,k,to,v=='l'?'let':'sell');if(ab)S.f.trav=1;const w=S.mate?` ${S.mate.n} นั่งข้างคุณตลอดทาง`:'';
+ S.m-=co;if(nmd(S)){S.nomOff=1;if(/herd|dive/.test(S.job)){S.job='';S.wait=S.age}}const to=gv.i=='b'?null:gv.i,home_=to==null;relo(S,k,to,v=='l'?'let':'sell');if(ab)S.f.trav=1;const w=S.mate?` ${S.mate.n} นั่งข้างคุณตลอดทาง`:'';
  S.dl=bump(home_?{ha:9,fr:6}:ab?{sk:6,ha:4,fr:-8}:lvl(S)==1?{ha:7,he:4,fr:-3}:{sk:4,ha:4,fr:-5});dlg.close();
  say((home_?'กลิ่นอากาศทำให้คุณยืนนิ่งอยู่หน้าบ้านนานมาก':ab?pick([`เครื่องบินลงจอดที่${S.at}ตอนกลางคืน ไฟข้างล่างเหมือนดาวที่ร่วงลงมา`,`วันแรกใน${S.at} คุณหลงทางสามรอบ และจำชื่อถนนได้หนึ่งสาย`]):lvl(S)==1?`คืนแรกใน${S.at}เงียบจนนอนไม่หลับ คืนที่เจ็ดคุณหลับยาวกว่าที่เคย`:`คุณมาถึง${S.at}พร้อมกระเป๋าสองใบ กับที่อยู่บนเศษกระดาษหนึ่งแผ่น`)+w,{key:1,ch:`ย้ายไป${home_?'บ้านเกิด':S.at}${ab?' '+C[k].name:''}`,d:chg(S.dl,-co)});render()}

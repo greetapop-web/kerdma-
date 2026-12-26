@@ -7,6 +7,7 @@ const skJob=sk=>{const a=Object.keys(WORK).filter(k=>WORK[k][2]<=sk&&jobOk(k)).s
 const HOMEJ='ดูแลบ้าน',OLDJ=63;
 /* เติมข้อมูลที่ยังไม่มี ใช้กับเซฟเก่าได้ด้วย */
 function famFix(){
+ if(S.nom&&!S.era)for(const k of['mom','dad'])if(S[k]&&!S[k].j)S[k]={j:NM[S.nom].sea?'dive':'herd'};
  if(!S.mom&&!S.dad&&S.sibs&&!S.kids.length&&!S.mate&&!S.pal)return;
  if(S.era){const J=ER().jobs;if(S.mom&&!S.mom.j)S.mom={j:'ทำงานในบ้านและตลาด'};if(S.dad&&!S.dad.j)S.dad={j:pick(J)};if((S.f.mate||S.mate)&&!S.pj)S.pj=pick(J)}
  else{if(S.mom&&!S.mom.j)S.mom={j:R()<.14?HOMEJ:famJob(S.w)};if(S.dad&&!S.dad.j)S.dad={j:R()<.04?HOMEJ:famJob(S.w)};
