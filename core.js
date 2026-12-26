@@ -27,7 +27,7 @@ function born(o={}){
  if(o.era){Object.assign(S,o.era);S.view='birth';S.plan=o.era.pl;delete S.pl;S.i=0;const e=ER();S.c='';S.n=pick(e[g]);S.p=pick([...e.f,...e.m].filter(n=>n!=S.n));S.f={}}
  else{S.n=o.n||pick(C[c][g]);S.pl2=C[c].pl[S.city];S.m=rd(WE[w][1]*PF())+(o.m||0)}
  S.era?S.bio=EB[S.era][0]:place(S);S.hs=S.era?EB[S.era][1]:C[c].hs;S.tone=S.era?EB[S.era][2]:+pick(C[c].sk.split(''));S.hair=S.tone>=3||/01/.test(String(S.tone))&&!/us|uk|de|fr|pl|ru|au|ca|es|it/.test(c)?0:pick([0,1,2,3]);
- S.mom={};S.momA=19+Math.floor(R()*18);S.dad={};S.dadA=S.momA+Math.floor(R()*7);if(S.era||R()<.07)S.dad=R()<.85?{}:null;S.sib=pick([0,0,1,1,2,3]);
+ S.mom={};S.momA=19+Math.floor(R()*18);S.dad={};S.dadA=S.momA+Math.floor(R()*7);if(S.era||R()<.07)S.dad=R()<.85?{}:null;S.sib=pick([0,0,1,1,2,3]);{const up=Math.max(0,19+S.sib*3-S.momA);S.momA+=up;S.dadA+=up}
  const T=pick(['ตอนเช้ามืด','ตอนบ่ายที่ลมนิ่ง','กลางดึก','ตอนที่ฝนเพิ่งหยุด','ตอนที่ไฟดับทั้งย่าน','ตอนเที่ยงของวันธรรมดา']);
  S.bt=`คุณเกิด${T} แม่อายุ ${S.momA} ปี ${S.sib?`คุณมีพี่ ${S.sib} คน`:'คุณเป็นลูกคนแรก'}`;
  say(`คุณลืมตาดูโลก${T}`,{key:1});
@@ -39,7 +39,7 @@ const EB={siam:['rice','stilt',2],edo:['coast','wood',0],london:['temperate','wo
 
 /* ---------- ความสัมพันธ์และเหตุการณ์ชีวิต ---------- */
 const wed=s=>{s.mate={n:s.sl.p2,g:C[s.c][`f`].includes(s.sl.p2)?'f':'m',a:Math.max(18,s.age-4+Math.floor(R()*9)),y:0}},part=s=>{s.mate=null;delete s.f.wed;s.f.rest=1;s.restA=s.age+3};
-const born1=(s,a=0)=>{s.kids.push({n:s.sl.k0,g:s.sl.g0,a});};
+const born1=(s,a=0)=>{s.kids.push({n:s.sl.k0,g:s.sl.g0,a})};
 const quit=s=>{s.f.ret=1;s.exj=s.job;s.job=''};
 const move=(s,k)=>{const fx=(s.as||[]).filter(a=>!/gold|art|craft|drink|cash/.test(a.k));if(fx.length){const v=fx.reduce((x,a)=>x+a.v*.9,0);s.m+=v;s.as=s.as.filter(a=>!fx.includes(a));say(`คุณขาย${fx.map(a=>a.n).join(' ')}ก่อนย้าย ได้เงินมา ${short(v)}`)}if(s.f.house||s.rent){const v=Math.max(0,(s.f.house?s.hv||0:0)+(s.rent||0)*HOUSE*PF()-(s.mort||0)*price(52000)*.8);s.m+=v;delete s.f.house;s.hv=0;s.rent=0;s.mort=0;say(`คุณขายบ้านก่อนย้าย ได้เงินมา ${money(v)}`)}s.moved=k!=s.c0?1:0;s.c=k;s.hs=C[k].hs;s.city=s.moved?1:0;s.pl2=C[k].pl[s.city];place(s)};
 function jobPick(s,chg){
@@ -89,13 +89,15 @@ function harvest(){let n=0;S.later=S.later.filter(l=>{if(l.a>S.age||n)return 1;i
 const enMax=()=>Math.max(24,rd(46+S.he*.5-Object.values(S.hb||{}).filter(Boolean).length*4-(S.as||[]).filter(a=>a.k=='shop'&&a.id!='wash').length*5-(S.age<10?12:S.age>60?(S.age-60)*.7:0)));
 /* บัญชีของชีวิต: ตัวเลขต่อปีที่เกมใช้คิดเงินจริง  b=1 คือรายการหลักที่คิดใน tick */
 function books(){
- const I=[],O=[],A=[],D=[],inn=(t,v,b)=>v>0&&I.push([t,v,b]),out=(t,v,b)=>v>0&&O.push([t,v,b]),g=stage(),pf=PF(),avg=C[S.c].w*USD*12;
+ famFix();
+ const I=[],O=[],A=[],D=[],inn=(t,v,b,h)=>v>0&&I.push([t,v,b,h]),out=(t,v,b)=>v>0&&O.push([t,v,b]),g=stage(),pf=PF(),avg=C[S.c].w*USD*12;
  if(S.job){const inc=wage(S.job)*(1+(S.rz||0))*(1+Math.min(.5,(S.age-S.exp)*.013));S.inc=inc;const L=inc*(.93-S.sk/1000);
   inn('เงินเดือน '+WORK[S.job][0],inc,1);out('อาหารและของใช้',L*.42,1);out(S.f.house?'ดูแลบ้านและค่าน้ำไฟ':'ค่าเช่าบ้านและค่าน้ำไฟ',L*(S.f.house?.1:.28),1);out('เดินทาง',L*.13,1);out('ภาษีและประกันสังคม',L*.1,1);out('อื่น ๆ',L*.07,1)}
  else if(S.f.ret){const p=(S.inc||avg*.8)*.35;inn('บำนาญและเงินช่วยเหลือ',p,1);out('อาหารและของใช้',p*.6+price(9000),1);out(S.f.house?'ดูแลบ้านและค่าน้ำไฟ':'ค่าเช่าบ้านและค่าน้ำไฟ',p*(S.f.house?.1:.3)+price(4000),1);out('ยาและหมอ',p*.15+price(5000),1)}
  else if(S.exp)out('ใช้จ่ายระหว่างไม่มีงาน',price(38000),1);
- if(S.exp){if(S.mate&&S.f.wed&&S.mate.a<66)inn(`${S.mate.n} ช่วยค่าใช้จ่ายในบ้าน`,avg*.14,1);
-  const n=S.kids.filter(k=>k.a<20).length;if(n)out(`เลี้ยงลูก ${n} คน`,Math.max(price(9000),(S.inc||avg)*.07)*n,1);if(S.pet)out(`อาหาร${S.petK||'หมา'}`,price(1800),1);
+ if(S.exp){if(S.mate&&S.f.wed){const o=S.mate.a>=OLDJ,j=jn(S.mate.j);inn(`${S.mate.n} คู่ชีวิต ${o?'(อดีต'+j+')':'('+j+')'}`,mateIn(),1,`${o?'บำนาญ':'เงินเดือน'}ราว ${short(wage(S.mate.j)*(o?.35:1)/12)} แบ่งมารวม ${o?35:22}%`)}
+  for(const k of S.kids)if(kidIn(k))inn(`${k.n} ลูก${k.g=='f'?'สาว':'ชาย'} (${jn(k.j)})`,kidIn(k),1,`เงินเดือนราว ${short(wage(k.j)/12)} ช่วยที่บ้าน ${rd(kidIn(k)/wage(k.j)*100)}%`);
+  const n=S.kids.filter(k=>!k.j).length;if(n)out(`เลี้ยงลูก ${n} คน`,Math.max(price(9000),(S.inc||avg)*.07)*n,1);if(S.pet)out(`อาหาร${S.petK||'หมา'}`,price(1800),1);
   if(S.mort)out(`ผ่อนบ้าน (เหลือ ${S.mort} ปี)`,price(52000),1);if(S.debt>0&&S.job)out('ใช้หนี้',Math.min(S.debt,price(18000)),1);
   for(const a of S.as||[])if(yOf(a))inn(a.n,earn(a));for(const l of S.loans||[])out('ผ่อน'+LN[l.k][0],Math.min(l.pay,l.left*(1+(l.r||0))));const v=INV[S.inv||'cash'];inn(`ผลจาก${v[0]} (โดยเฉลี่ย)`,S.m*v[2])}
  if(g){const F=S.fo&&FOCUS[g].find(x=>x[0]==S.fo);if(F&&F[2].m)(F[2].m>0?inn:out)('จุดเน้น '+F[1],Math.abs(F[2].m)*pf*.8);
@@ -128,7 +130,7 @@ function tick(){
  if(S.pal&&a>45&&R()<die(a,L)*.6){say(`${S.pal} จากไปก่อนคุณ คุณเป็นคนเดียวในงานที่รู้จักเขามาตั้งแต่เด็ก`,{key:1});S.pal='';S.ha=cl(S.ha-9);big=1}
  if(S.pet&&a-S.petA>11&&R()<.28){say(`${S.pet} หลับไปบนที่นอนของมัน แล้วไม่ตื่นขึ้นมาอีก`,{key:1});S.pet='';S.ha=cl(S.ha-6);big=1}
  for(const k of S.kids)if(k.a==27+k.n.length%7&&R()<.6&&!k.gk){k.gk=1;say(`${k.n} โทรมาบอกว่าคุณกำลังจะเป็นปู่ย่าตายาย`,{key:1});S.ha=cl(S.ha+6);S.gk=(S.gk||0)+1;big=1}
- if(harvest())big=1;
+ if(famYear(L))big=1;if(harvest())big=1;
  /* บันทึกประจำปี */
  if(!big||R()<.3)diary();
  S.dl={};for(const k in ST){const d=rd(S[k])-rd(o[k]);if(d)S.dl[k]=d}
@@ -150,7 +152,7 @@ const WEST=()=>/^(us|uk|de|fr|pl|ru|au|ca|es|it|ar)$/.test(S.c0||'')||/london|pa
 const gOf=n=>S.g==='f'&&n==S.n||n!=S.n&&(ER()?ER():C[S.c0]).f.includes(n)||S.c&&S.c!=S.c0&&C[S.c].f.includes(n)?'f':'m';
 const who=(k,a,g,c,o)=>({k:k+S.seed,a,g,s:S.tone,w:WEST()?1:0,c,j:'',md:1,...o});
 const ME=()=>who('me',S.age,S.g,S.job=='lab'?'#e8f0f2':['#e07a5a','#d8a24a','#7a9ad0','#5fae8a'][S.seed%4],{me:1,h:S.hair,j:S.job,md:S.view=='end'?1:S.he<25||S.ha<38?0:S.ha>66?2:1});
-const PP={mom:()=>S.mom&&who('mom',S.momA,'f','#6fa86a'),dad:()=>S.dad&&who('dad',S.dadA,'m','#5a7ab0'),sib:()=>who('sib',S.age+3,S.seed%2?'m':'f','#c0a050'),mate:()=>S.mate?who(S.mate.n,S.mate.a,S.mate.g,'#4aa0a8',{md:2}):S.f.mate?who(S.p,S.age,S.g=='f'?'m':'f','#4aa0a8',{md:2}):null,kid:k=>who(k.n,k.a,k.g,['#c98ac0','#7ab0d8','#d8b45a','#8ac08a'][k.n.length%4],{md:2}),pal:()=>S.pal&&who(S.pal,S.age,gOf(S.pal),'#a07ac8',{md:2})};
+const PP={mom:()=>S.mom&&who('mom',S.momA,'f','#6fa86a'),dad:()=>S.dad&&who('dad',S.dadA,'m','#5a7ab0'),sib:(i=0)=>{famFix();const b=S.sibs[i];return b&&!b.x?who(i?b.n:'sib',S.age+b.d,b.g,['#c0a050','#b07a9a','#6a9a8a'][i%3]):null},mate:()=>S.mate?who(S.mate.n,S.mate.a,S.mate.g,'#4aa0a8',{md:2}):S.f.mate?who(S.p,S.age,S.g=='f'?'m':'f','#4aa0a8',{md:2}):null,kid:k=>who(k.n,k.a,k.g,['#c98ac0','#7ab0d8','#d8b45a','#8ac08a'][k.n.length%4],{md:2}),pal:()=>S.pal&&who(S.pal,S.age,gOf(S.pal),'#a07ac8',{md:2})};
 const people=()=>{const p=[];if(S.age<21){p.push(PP.mom(),ME(),PP.dad());if(S.sib&&S.age<17)p.push(PP.sib())}else{if(S.momA>72)p.push(PP.mom());p.push(ME(),PP.mate());S.kids.filter(k=>k.a<20).slice(0,4).forEach(k=>p.push(PP.kid(k)))}return p.filter(Boolean)};
 const FC={};let fcN=0;const pt=(p,z=48)=>{if(!p)return'';const id='f'+(fcN++%400);FC[id]=p;return`<canvas class="pt" data-pt="${id}" width="24" height="26" style="width:${z}px;height:${rd(z*26/24)}px" aria-hidden="true"></canvas>`};
 const paint=r=>r.querySelectorAll('[data-pt]').forEach(c=>FC[c.dataset.pt]&&PIX.face(c,FC[c.dataset.pt]));
@@ -178,7 +180,7 @@ const short=n=>money(Math.abs(n)>=1e6?n:rd(n/(Math.abs(n)>=1e4?100:10))*(Math.ab
 /* หน้ารายละเอียดการเงิน */
 let ft='i';
 const finance=()=>{const b=books(),m=v=>short(v/12),d=b.i-b.o,T={i:['รายรับ',m(b.i),b.I,m,'up'],o:['รายจ่าย',m(b.o),b.O,m,''],a:['ทรัพย์สิน',short(b.net),b.A,short,'']},t=T[ft],by=a=>[...a].sort((x,y)=>y[1]-x[1]);
- show('fin',`${head('การเงินตอนนี้')}<nav class="fn">${Object.keys(T).map(k=>`<button data-ft="${k}" aria-pressed="${ft==k}">${T[k][0]}<small>${T[k][1]}</small></button>`).join('')}</nav>${ft!='a'?S.exp?`<p class="who">ต่อเดือน เหลือเก็บราว <b class="${d>=0?'up':'dn'}">${d<0?'−':''}${m(Math.abs(d))}</b></p>`:'<p class="who">คุณยังอยู่ในความดูแลของครอบครัว จะเริ่มนับจริงเมื่อมีงานทำ</p>':'<p class="who">หักหนี้แล้วเป็นยอดด้านบน</p>'}<div class="rows fr${t[2].length>11?' many':''}">${by(t[2]).map(x=>`<div><span>${esc(x[0])}</span><span class="${t[4]}">${t[3](x[1])}</span></div>`).join('')||'<div><span class="soft">ยังไม่มี</span></div>'}${ft=='a'?b.D.map(x=>`<div><span>${esc(x[0])}</span><span class="dn">−${short(x[1])}</span></div>`).join(''):''}</div><p class="who">ตัวเลขโดยประมาณ ปีที่ป่วยหรือตลาดขึ้นลงจะต่างจากนี้</p>`)};
+ show('fin',`${head('การเงินตอนนี้')}<nav class="fn">${Object.keys(T).map(k=>`<button data-ft="${k}" aria-pressed="${ft==k}">${T[k][0]}<small>${T[k][1]}</small></button>`).join('')}</nav>${ft!='a'?S.exp?`<p class="who">ต่อเดือน เหลือเก็บราว <b class="${d>=0?'up':'dn'}">${d<0?'−':''}${m(Math.abs(d))}</b></p>`:'<p class="who">คุณยังอยู่ในความดูแลของครอบครัว จะเริ่มนับจริงเมื่อมีงานทำ</p>':'<p class="who">หักหนี้แล้วเป็นยอดด้านบน</p>'}<div class="rows fr${t[2].length>11?' many':''}">${by(t[2]).map(x=>`<div><span style="min-width:0">${esc(x[0])}${x[3]?`<small>${esc(x[3])}</small>`:''}</span><span style="flex:none" class="${t[4]}">${t[3](x[1])}</span></div>`).join('')||'<div><span class="soft">ยังไม่มี</span></div>'}${ft=='a'?b.D.map(x=>`<div><span>${esc(x[0])}</span><span class="dn">−${short(x[1])}</span></div>`).join(''):''}</div><p class="who">ตัวเลขโดยประมาณ ปีที่ป่วยหรือตลาดขึ้นลงจะต่างจากนี้</p>`)};
 const helper=()=>S.mate?S.mate.n:S.age<18&&S.mom?'แม่':S.pal||(S.f.mate?S.p:'')||(S.kids[0]&&S.kids[0].a>14?S.kids[0].n:'คนข้างบ้าน');
 function ask(){const v=e=>Object.entries(e||{}).reduce((a,[k,x])=>a+(k=='m'?0:x),0),a=choices().map((c,i)=>[i,c]).filter(([,c])=>okCh(c)),z=c=>c.p?c.p*v(c.e)+(1-c.p)*v(c.e2):v(c.e);adv=(R()<.72?a.reduce((p,q)=>z(q[1])>z(p[1])?q:p):pick(a))[0];beep(587);card()}
 
@@ -216,7 +218,7 @@ const dlg=$('dlg');let tab='fo',cat='self',pk=null,msg='',kind='';
 const TAB=()=>{const g=stage();return[['fo','จุดเน้น'],['now','ลงมือทำ'],['hab','ทำประจำ'],!S.era&&S.exp&&['inv','ลงทุน'],!S.era&&g!='kid'&&['way','นิสัย']].filter(Boolean)};
 const eff=e=>Object.keys(ST).filter(k=>e[k]).map(k=>ST[k]+(e[k]>0?'เพิ่ม':'ลด')).join(' '),PR=n=>Math.sign(n)*price(Math.abs(n)),cost=c=>S.era||!c?'ไม่เสียเงิน':c>0?money(PR(c)):'ได้เงิน '+money(-PR(c));
 const acts=(q=cat)=>DOS.filter(d=>d.cat==q&&S.age>=d.a[0]&&S.age<=d.a[1]&&(!d.c||d.c(S)));
-function why(d){if(d.max&&(S.yc[d.id]||0)>=d.max)return d.id=='rest'?'พักพอแล้วปีนี้':'ปีนี้พอแล้ว';if(d.open&&S.yc[d.id])return'ปีนี้ลองไปแล้ว';if(d.id=='rest'&&S.en>=enMax())return'ยังไม่เหนื่อย';if(!S.era&&d.m&&S.m<PR(d.m))return'เงินไม่พอ';if(d.w>0&&S.en-d.w<-30)return'เหนื่อยเกินไป';return''}
+function why(d){if(d.no&&d.no(S))return d.no(S);if(d.max&&(S.yc[d.id]||0)>=d.max)return d.id=='rest'?'พักพอแล้วปีนี้':'ปีนี้พอแล้ว';if(d.open&&S.yc[d.id])return'ปีนี้ลองไปแล้ว';if(d.id=='rest'&&S.en>=enMax())return'ยังไม่เหนื่อย';if(!S.era&&d.m&&S.m<PR(d.m))return'เงินไม่พอ';if(d.w>0&&S.en-d.w<-30)return'เหนื่อยเกินไป';return''}
 const head=t=>`<div class="ph"><h2 tabindex="-1">${t}</h2><button class="ib" data-x>ปิด</button></div>`;
 function sheet(){
  const g=stage();if(!TAB().some(t=>t[0]==tab))tab='fo';let h='';S.p=S.mate?S.mate.n:S.p;S.k=S.kids[0]?S.kids[0].n:'';
@@ -235,7 +237,7 @@ function show(k,h){kind=k;if(!dlg.open)dlg.showModal();h?put(h):sheet();dlg.scro
 function act(id,sure){
  const d=DOS.find(x=>x.id==id);if(!d||why(d))return;if(id=='loan'){tab='inv';iv={s:'loan',id:'',cash:0};msg='';return}if(d.ask&&!sure){pk=id;return}pk=null;S.sl={};if(d.c){const k=d.c(S);if(k&&k.n)S.sl.k=k.n}if(d.pre)d.pre(S);
  const m0=S.m,name=sub(d.n),ex=[];if(!S.era&&d.m)S.m-=PR(d.m);S.en=Math.min(enMax(),S.en-d.w);
- if(d.open){S.yc[id]=1;const t=typeof d.open=='function'?d.open(S):d.open;if(id=='baby'){delete S.f.nokid;S.kidw=0}dlg.close();open1(DEC[t]);return render()}
+ if(d.open){S.yc[id]=1;const t=typeof d.open=='function'?d.open(S):d.open;if(t=='baby'){delete S.f.nokid;S.kidw=0}dlg.close();open1(DEC[t]);return render()}
  const lv=(S.sx[d.s]||0),W=d.o.map((o,i)=>i?o[0]:o[0]*(1+Math.min(lv,8)*.18));let o;if(d.luck)o=d.o.find(x=>x[3]&&R()<x[3].p)||d.o[d.o.length-1];else{let q=R()*W.reduce((a,b)=>a+b,0);o=d.o.find((x,i)=>(q-=W[i])<0)||d.o[0]}
  const x=o[3]||{},e=o[2],k=Math.max(.2,.88**S.yn*.65**(S.yc[id]||0)),good={},bad={};for(const z in e)(e[z]>0?good:bad)[z]=e[z];
  const t=sub(o[1]),D=bump(good,d.ask?1:k*.62),B=bump(bad);for(const z in B)D[z]=(D[z]||0)+B[z];
@@ -258,11 +260,13 @@ async function moveSave(z){if(z=='copy'){let o='';try{o=localStorage.getItem('ke
 /* เซฟจากรุ่นก่อนหน้า: เติมค่าใหม่ และตั้งชื่อสัตว์เลี้ยงให้เข้ากับประเทศ */
 function mend(s){if(!s||!s.log)return s;s.en??=70;s.sx||={};s.later||=[];s.yc||={};s.yn||=0;s.as||=[];s.loans||=[];while(s.rent>0){s.rent--;const v=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.as.push({id:'room',k:'flat',n:'ห้องเช่าหนึ่งหลัง',v,c:v,b:s.age,q:.6,y:.047})}if(s.f.house&&!s.hv&&s.c)s.hv=HOUSE*Math.max(.2,Math.min(7,(C[s.c].w/SAL.th)**.7));s.done||={};if(s.pet&&!s.petK&&!s.era){const o=s.pet,[n,k]=petPick(s);s.petK=k;if(s.c!='th'){s.pet=n;s.log.forEach(l=>{l.t=l.t.split(o).join(n)})}}if(!s.era&&s.c)place(s);return s}
 const oldSave=()=>{try{return/^http/.test(location.protocol)&&!window.claude&&!!localStorage.getItem('kerdma1')}catch(e){return false}};
-const kin=()=>{const A=[],r=(p,a,b)=>A.push(`<div>${pt(p,46)||'<span style="width:46px;flex:none"></span>'}<span style="flex:1"><b>${a}</b><small>${b}</small></span></div>`);r(ME(),`${esc(S.n)} (คุณ)`,`อายุ ${S.age} ปี ${S.job?WORK[S.job][0]:S.hj||''}`);
- for(const[k,n]of[['mom','แม่'],['dad','พ่อ']])r(PP[k](),n,S[k]?`อายุ ${S[k+'A']} ปี`:'จากไปแล้ว');if(S.sib)r(PP.sib(),'พี่น้อง',S.sib+' คน');
- if(S.mate)r(PP.mate(),`${esc(S.mate.n)} (${S.f.wed?'คู่ชีวิต':'คนรัก'})`,`อายุ ${S.mate.a} ปี อยู่ด้วยกัน ${S.mate.y} ปี`);else if(S.f.mate)r(PP.mate(),esc(S.p)+' (คู่ชีวิต)','อยู่ด้วยกัน');
- S.kids.forEach(k=>r(PP.kid(k),`${esc(k.n)} (ลูก${k.g=='f'?'สาว':'ชาย'})`,`อายุ ${k.a} ปี`));if(S.gk)r(null,'หลาน',S.gk+' คน');if(S.pal)r(PP.pal(),esc(S.pal)+' (เพื่อนสนิท)','ยังติดต่อกัน');if(S.pet)r({pet:S.petK||'หมา'},`${esc(S.pet)} (${S.petK||'หมา'})`,`อยู่ด้วยกัน ${S.age-S.petA} ปี`);
- show('kin',`${head('คนใกล้ตัว')}<div class="rows kn${A.length>9?' many':''}">${A.join('')}</div>`);paint($('db'))};
+const kin=()=>{famFix();const A=[],y=a=>`อายุ ${a} ปี`,r=(p,a,b,c)=>A.push(`<div>${pt(p,46)||'<span style="width:46px;flex:none"></span>'}<span style="flex:1;min-width:0"><b>${a}</b><small>${b}</small>${c?`<small class="jb">${esc(c)}</small>`:''}</span></div>`);
+ r(ME(),`${esc(S.n)} (คุณ)`,y(S.age),S.job?jn(S.job):S.exj?'อดีต'+jn(S.exj):S.hj||(S.era||S.age<6?'':S.age<S.wait||S.age<18?'กำลังเรียน':'ยังไม่มีงาน'));
+ for(const[k,n]of[['mom','แม่'],['dad','พ่อ']])r(PP[k](),n,S[k]?y(S[k+'A']):'จากไปแล้ว',S[k]&&jobTxt(S[k].j,S[k+'A']));
+ S.sibs.forEach((b,i)=>r(PP.sib(i),`${esc(b.n)} (${b.g=='f'?'พี่สาว':'พี่ชาย'})`,b.x?'จากไปแล้ว':y(S.age+b.d),b.x?'':b.j?jobTxt(b.j,S.age+b.d):S.era?'':kidTxt({a:S.age+b.d})));
+ if(S.mate)r(PP.mate(),`${esc(S.mate.n)} (${S.f.wed?'คู่ชีวิต':'คนรัก'})`,`${y(S.mate.a)} คบกัน ${S.mate.y} ปี`,jobTxt(S.mate.j,S.mate.a));else if(S.f.mate)r(PP.mate(),esc(S.p)+' (คู่ชีวิต)','อยู่ด้วยกัน',S.pj);
+ S.kids.forEach(k=>r(PP.kid(k),`${esc(k.n)} (ลูก${k.g=='f'?'สาว':'ชาย'})`,y(k.a)+(k.ad?' รับมาเลี้ยง':''),kidTxt(k)));if(S.gk)r(null,'หลาน',S.gk+' คน');if(S.pal)r(PP.pal(),esc(S.pal)+' (เพื่อน)','ยังติดต่อกัน',S.palj&&S.palj[0]==S.pal?jobTxt(S.palj[1],S.age):'');if(S.pet)r({pet:S.petK||'หมา'},`${esc(S.pet)} (${S.petK||'หมา'})`,`อยู่ด้วยกัน ${S.age-S.petA} ปี`);
+ show('kin',`${head('คนใกล้ตัว')}<div class="rows kn${A.length>6?' many':''}">${A.join('')}</div>`);paint($('db'))};
 const book=()=>show('book',`${head('บันทึกทั้งชีวิต')}${S.log.map(l=>line(l)).join('')}`);
 const fact=id=>{const e=EV[id];show('fact',`${head(fill(e.title))}<p>${esc(e.fact)}</p><p class="who">อ้างอิง: ${e.src.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>`)};
 const src=()=>show('src',`${head('ที่มาของข้อมูล')}<p>โอกาสเกิดในแต่ละประเทศคิดจากจำนวนการเกิดปี 2025 ของ 50 ประเทศ ซึ่งรวมกันราว ${rd(Object.values(C).reduce((a,c)=>a+c.b,0)/BIRTHS*100)}% ของการเกิดทั้งโลก</p><p class="who">การเกิด: UN World Population Prospects 2024 ผ่าน Our World in Data และ Visual Capitalist<br>อายุคาดเฉลี่ย: UN Population Division ผ่าน Worldometers (ปี 2026)<br>เงินเดือนเฉลี่ย: wage.is รวบรวมจากสำนักงานสถิติ ILO และ OECD (ปี 2023–2025)<br>ระดับเศรษฐกิจ: IMF ผ่าน Worldometers (ปี 2026)<br>แผนที่: Natural Earth</p><p>เงินเดือนใช้ค่าเฉลี่ยก่อนหักภาษีของแต่ละประเทศ แปลงที่ 34 บาทต่อดอลลาร์ แล้วปรับตามอาชีพโดยประมาณ ส่วนราคาของในเกมสมมติขึ้นตามระดับเงินเดือน โอกาสต่าง ๆ ในเรื่องไม่ใช่สถิติจริง และเกมนี้ให้เด็กรอดพ้นวัยเด็กมากกว่าความเป็นจริง</p><p>เรื่องและตัวละครแต่งขึ้น ส่วนโหมดย้อนเวลามีเหตุการณ์จริงพร้อมแหล่งอ้างอิงทุกข้อ</p>`);
