@@ -6,9 +6,9 @@ const lvW=(v,k)=>LVW[k=='mate'?k:'o'][Math.min(4,Math.floor(v/20))],lvC=v=>v<40?
 function relFix(){if(S.sv||!S.n)return;const L=S.rl=S.rl||{},r=(a,b)=>Math.round(a+R()*b);if(S.mom)L.mom??=r(62,24);if(S.dad)L.dad??=r(54,26);if(S.pal&&L.paln!=S.pal){L.paln=S.pal;L.pal=r(58,20)}
  (S.sibs||[]).forEach(b=>b.l??=r(40,35));S.kids.forEach(k=>k.l??=k.ad?r(58,12):r(74,16));if(S.mate)S.mate.lv??=S.f.wed?r(62,22):r(56,18)}
 function relAll(s,k,v){relFix();const L=s.rl,p=(o,f)=>{if(o&&o[f]!=null)o[f]=c01(o[f]+(v>0?v*Math.min(1,(108-o[f])/45):v))};
- if(/par|mom|all/.test(k)&&s.mom)p(L,'mom');if(/par|dad|all/.test(k)&&s.dad)p(L,'dad');if(/pal|all/.test(k)&&s.pal)p(L,'pal');if(/mate|all/.test(k))p(s.mate,'lv');if(/kids|all/.test(k))s.kids.forEach(x=>p(x,'l'));if(/sib|all/.test(k))(s.sibs||[]).forEach(b=>!b.x&&p(b,'l'))}
+ if(/par|mom|all/.test(k)&&s.mom)p(L,'mom');if(/par|dad|all/.test(k)&&s.dad)p(L,'dad');if(k=='pal')relPal(s,v);if(/pals|all/.test(k)){if(s.pal)p(L,'pal');(s.pals||[]).forEach(q=>p(q,'l'))}if(/mate|all/.test(k))p(s.mate,'lv');if(/kids|all/.test(k))s.kids.forEach(x=>p(x,'l'));if(/sib|all/.test(k))(s.sibs||[]).forEach(b=>!b.x&&p(b,'l'))}
 /* การกระทำไหนมีผลกับใคร */
-const RELA={date:['mate',10],surp:['mate',13],talkm:['mate',9],kidtime:['kids',9],parents:['par',8],friend:['pal',9],gift:['all',3],feast:['all',3],sorry:['all',2],sibv:['sib',10],eat:['mate',1],over:['mate',-3],uni:['par',2]};
+const RELA={date:['mate',10],surp:['mate',13],talkm:['mate',9],kidtime:['kids',9],parents:['par',8],friend:['pal',9],gift:['all',3],feast:['all',3],sorry:['all',2],sibv:['sib',10],eat:['mate',1],over:['mate',-3],palsm:['pals',7],uni:['par',2]};
 const relAct=id=>{const q=RELA[id];if(q&&!S.era)relAll(S,q[0],q[1])};
 /* เรื่องที่ตัดสินใจ: ใครอยู่ในเรื่อง คนนั้นรู้สึกตามผล */
 const relDec=(txt,e)=>{if(S.era)return;const v=(e.fr||0)*.7+(e.ha||0)*.35;if(!v)return;for(const[k,t]of[['mate','{p}'],['pal','{pal}'],['kids','{k}'],['par','{par}']])if(txt.includes(t))relAll(S,k,v)};
@@ -22,7 +22,7 @@ function relYear(T){if(S.era)return;relFix();const L=S.rl,a=S.age,near=a<21&&!S.
  if(k=='gamb'&&S.exp&&S.m>price(8000)&&R()<.2){const x=Math.min(S.m*.14,price(90000));S.m-=x;v-=7;m.kn=1;say(`เงินในบัญชีหายไป ${money(rd(x))} ${m.n} บอกว่าเกือบจะได้คืนแล้ว`,{key:1})}
  if(k=='debt'&&S.exp&&m.y>=1&&R()<.35){const x=Math.min(S.m*.35,price(70000));S.m-=x;m.rk='';v-=4;say(`มีคนมาทวงหนี้เก่าของ ${m.n} ถึงหน้าบ้าน คุณช่วยจ่ายไป ${money(rd(x))} และเรื่องนี้ก็จบลง`,{key:1})}
  if(k=='scam'&&R()<.55){const x=S.exp?Math.min(S.m*.3,price(250000)):0;S.m-=x;return gone(`${m.n} หายไปพร้อมโทรศัพท์ที่ติดต่อไม่ได้อีกเลย${x>1?` เงิน ${money(rd(x))} ก็หายไปด้วย`:''}`)}
- if(S.f.wed&&m.kd&&!m.kdd){m.kdd=1;S.kids.push({n:m.kd.n,g:m.kd.g,a:m.kd.a,ad:1,l:42});say(`${m.kd.n} ลูกของ ${m.n} ย้ายเข้ามาพร้อมกล่องของเล่นสองใบ และยังไม่ยอมคุยกับคุณ`,{key:1})}else if(m.kd&&!m.kdd)m.kd.a++;
+ if(m.kd&&!m.kdd)m.kd.a++;
  d(m,'lv',v);T.ha+=(m.lv-55)/40;if(m.j=='นักศึกษา'&&m.a>=23)m.j='';
  if(m.lv<16&&R()<(m.y>25?.12:.38))return gone(`${m.n} เก็บกระเป๋าไว้หน้าประตูตั้งแต่เช้า “เราไม่ได้คุยกันมานานแล้วนะ” แล้วก็ไปจริง ๆ`);
  if(m.lv<35&&!(m.w1>a-4)){m.w1=a;say(`${m.n} นอนหันหลังให้ทุกคืนในช่วงนี้ มีบางอย่างที่ควรคุยกัน`)}
