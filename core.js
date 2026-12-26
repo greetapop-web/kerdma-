@@ -205,8 +205,8 @@ const stop=()=>S.view!='live'||S.dec||$('dlg').open||document.hidden||U.pause;
 function frame(n){
  requestAnimationFrame(frame);const dt=Math.min(120,n-lt||0);lt=n;const t=still?1:n/1000;
  if(n-lastDraw>(S.view=='live'||S.view=='end'?110:50)){lastDraw=n;
-  if(S.sv){const c=S.view=='live'?$('cv'):$('cv3');c&&PIX.surv(c,svCam(),t)}else if(S.view=='live')PIX.scene($('cv'),{age:S.age,bio:S.bio,hs:nmd(S)?NM[S.nom].hs:homeK(S)=='condo'?'condo':S.at&&!S.f.house&&lvl(S)>1?'block':S.hs,seed:S.seed+(S.at||'').length*77,city:S.city,people:people(),pet:S.pet,petK:S.petK,veh:S.era?'':vehPic(),an:nmd(S)?NM[S.nom].an:''},t);
-  else if(S.view=='end'&&$('cv2'))PIX.scene($('cv2'),{age:90,f:1,bio:S.bio,hs:S.hs,seed:S.seed,city:S.city,people:[],pet:''},t);
+  if(S.sv){const c=S.view=='live'?$('cv'):$('cv3');c&&PIX.surv(c,svCam(),t)}else if(S.view=='live')PIX.scene($('cv'),{age:S.age,bio:S.bio,hs:nmd(S)?NM[S.nom].hs:homeK(S)=='condo'?'condo':S.at&&!S.f.house&&lvl(S)>1?'block':S.hs,seed:S.seed+(S.at||'').length*77,city:S.era?+(S.era=='berlin'):S.city,people:people(),pet:S.pet,petK:S.petK,veh:S.era?'':vehPic(),an:nmd(S)?NM[S.nom].an:''},t);
+  else if(S.view=='end'&&$('cv2'))PIX.scene($('cv2'),{age:90,f:1,bio:S.bio,hs:S.hs,seed:S.seed,city:S.era?+(S.era=='berlin'):S.city,people:[],pet:''},t);
   else if($('map')){if(scan){const k=Object.keys(C);PIX.world($('map'),t,k[Math.floor(n/70)%k.length],1);if(n>scan){scan=0;$('bx').style.visibility='';beep(523,784)}}else PIX.world($('map'),t,S.view=='birth'?(S.era?ES[S.era]:S.c):'')}}
  if(S.view=='live'&&S.dec&&U.auto&&!$('dlg').open&&!U.pause&&!document.hidden){if(S.fold)return;hold-=dt*U.spd;if(!S.au){S.au=1;hold=2400+$('card').textContent.length*12}else if(hold<=0){S.au=0;if(S.sv){const e=svEv(),a=e[2].map((c,i)=>[svP(c)+R()*.5,i]).sort((x,y)=>y[0]-x[0]);svChoose(a[0][1]);return render()}const a=choices().map((c,i)=>[c,i]).filter(([c])=>okCh(c));choose(pick(a)[1]);render()}return}
  if(stop())return;if(hold>0){hold-=dt*Math.max(1,U.spd*.75);return}
