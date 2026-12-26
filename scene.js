@@ -32,7 +32,7 @@ function person(x,age,o){
 let SK1='#e9b088',SK2='#d2926a';
 /* ทารก: แรกเกิดห่อผ้าในเปล, หนึ่งขวบคลาน */
 const face=(s)=>C(0,0,30,SK1)+C(-29,3,6,SK2)+C(29,3,6,SK2)+P('M-10 -29 Q0 -46 12 -36 Q4 -34 6 -28 Z','#2c2028')+C(-11,2,3.8,'#2a1c22')+C(11,2,3.8,'#2a1c22')+C(-18,11,5,'#ef8f7c99')+C(18,11,5,'#ef8f7c99')+(s?L('M-7 17 Q0 10 7 17','#8c4138',2.6):P('M-8 11 Q0 22 8 11 Z','#8c3a3a'));
-const newborn=(x,s,o)=>(o?'':L(`M${x} 0 L${x-104} 262 M${x} 0 L${x+104} 262`,'#8d6242',5))+P(`M${x-110} 258 Q${x} 226 ${x+110} 258 Q${x+96} 352 ${x} 354 Q${x-96} 352 ${x-110} 258 Z`,'#ffb81c')+P(`M${x+20} 238 Q${x+80} 246 ${x+110} 258 Q${x+96} 352 ${x+20} 353 Z`,'#e79c08')+P(`M${x-34} 256 Q${x+30} 226 ${x+84} 262 Q${x+60} 312 ${x-10} 306 Z`,'#fff')+P(`M${x-10} 276 Q${x+40} 252 ${x+80} 266 Q${x+58} 312 ${x-6} 306 Z`,'#ffd3dd')+`<g transform="translate(${x-44} 256)">${face(s)}</g>`;
+const newborn=(x,s,o,c='#bdeef0')=>(o?'':L(`M${x} 0 L${x-104} 262 M${x} 0 L${x+104} 262`,'#8d6242',5))+P(`M${x-110} 258 Q${x} 226 ${x+110} 258 Q${x+96} 352 ${x} 354 Q${x-96} 352 ${x-110} 258 Z`,'#1f8fc4')+P(`M${x+20} 238 Q${x+80} 246 ${x+110} 258 Q${x+96} 352 ${x+20} 353 Z`,'#1876a4')+P(`M${x-34} 256 Q${x+30} 226 ${x+84} 262 Q${x+60} 312 ${x-10} 306 Z`,'#fff')+P(`M${x-10} 276 Q${x+40} 252 ${x+80} 266 Q${x+58} 312 ${x-6} 306 Z`,c)+`<g transform="translate(${x-44} 256)">${face(s)}</g>`;
 const crawl=(x,s,c)=>`<ellipse cx="${x+14}" cy="386" rx="70" ry="8" fill="#0003"/>`+R(x-18,350,16,34,SK1,8)+R(x+4,352,16,32,SK2,8)+P(`M${x-22} 330 Q${x+20} 308 ${x+66} 334 Q${x+76} 366 ${x+40} 368 L${x-14} 362 Z`,c)+P(`M${x+34} 318 Q${x+88} 326 ${x+80} 366 Q${x+56} 386 ${x+32} 368 Z`,'#fff')+R(x+44,368,40,15,SK1,8)+`<g transform="translate(${x-34} 326)">${face(s)}</g>`;
 const dog=x=>`<ellipse cx="${x}" cy="384" rx="38" ry="6" fill="#0003"/>`+L(`M${x+26} 350 Q${x+48} 340 ${x+44} 322`,'#d99a4a',8)+R(x-26,336,56,30,'#e9ad5b',15)+R(x-22,356,9,26,'#d99a4a',4)+R(x+15,356,9,26,'#d99a4a',4)+C(x-28,326,19,'#e9ad5b')+P(`M${x-44} 314 L${x-46} 336 L${x-34} 322 Z`,'#a8672a')+P(`M${x-14} 312 L${x-8} 334 L${x-22} 322 Z`,'#a8672a')+C(x-34,324,2.6,'#2a1c22')+C(x-22,324,2.6,'#2a1c22')+C(x-29,332,4,'#2a1c22');
 const tree=(x,y,s,f='#2f8f5b',f2='#247549')=>`<g transform="translate(${x} ${y}) scale(${s})">`+R(-8,-60,16,62,'#7c5238',3)+C(0,-100,46,f)+C(-32,-78,32,f)+C(34,-76,34,f2)+C(12,-112,28,f2)+'</g>';
@@ -62,7 +62,7 @@ function setting(k,reg){
  const wall=(a,f,g)=>R(0,0,800,330,a)+R(0,322,800,98,f)+R(0,322,800,8,g);
  switch(k){
  case'home':return b+sun+cloud(120,70,1)+cloud(430,50,.7)+land[reg]()+gr('#d9a662','#c08a48')+wood(reg=='bkk'?60:reg=='south'?250:80);
- case'crib':case'room':return wall('#f4d9ae','#a86f45','#8a5735')+[0,1,2,3,4,5,6,7].map(i=>R(i*100,0,3,322,'#e0be8c')).join('')+R(70,50,190,140,'#7c4a30',5)+R(80,60,170,120,k=='crib'?'#2a2560':'#8edcf0',3)+(k=='crib'?C(205,96,18,'#fff3c4')+[[110,86],[140,120],[168,78],[120,150]].map(p=>C(...p,2.5,'#fff')).join(''):cloud(130,120,.6))+R(162,60,6,120,'#7c4a30')+P('M56 44 L112 44 Q104 130 62 196 Z','#e8416b')+P('M274 44 L218 44 Q226 130 268 196 Z','#c93159')+R(580,180,180,144,'#8a573b',5)+[0,1].map(i=>R(592,194+i*64,156,54,'#a86c49',4)+C(670,221+i*64,6,'#ffb81c')).join('')+R(610,140,40,42,'#0f7c7a',4)+C(710,160,20,'#d99a4a')+C(696,144,8,'#d99a4a')+C(724,144,8,'#d99a4a')+C(703,158,2.5,'#2a1c22')+C(717,158,2.5,'#2a1c22')+`<ellipse cx="400" cy="378" rx="300" ry="30" fill="#0f7c7a"/><ellipse cx="400" cy="378" rx="262" ry="23" fill="#139391"/>`;
+ case'crib':case'room':return wall('#cdeef2','#a9825c','#8a6644')+[0,1,2,3,4,5,6,7].map(i=>R(i*100,0,3,322,'#b3dfe6')).join('')+R(70,50,190,140,'#7c4a30',5)+R(80,60,170,120,k=='crib'?'#2a2560':'#8edcf0',3)+(k=='crib'?C(205,96,18,'#fff3c4')+[[110,86],[140,120],[168,78],[120,150]].map(p=>C(...p,2.5,'#fff')).join(''):cloud(130,120,.6))+R(162,60,6,120,'#7c4a30')+P('M56 44 L112 44 Q104 130 62 196 Z','#1f8fc4')+P('M274 44 L218 44 Q226 130 268 196 Z','#1876a4')+R(580,180,180,144,'#8a573b',5)+[0,1].map(i=>R(592,194+i*64,156,54,'#a86c49',4)+C(670,221+i*64,6,'#ffb81c')).join('')+R(610,140,40,42,'#0f7c7a',4)+C(710,160,20,'#d99a4a')+C(696,144,8,'#d99a4a')+C(724,144,8,'#d99a4a')+C(703,158,2.5,'#2a1c22')+C(717,158,2.5,'#2a1c22')+`<ellipse cx="400" cy="378" rx="300" ry="30" fill="#0f7c7a"/><ellipse cx="400" cy="378" rx="262" ry="23" fill="#139391"/>`;
  case'house':return b+sun+cloud(330,66,.9)+land[reg]()+gr('#86c26d','#6aa956')+tree(110,340,1.35)+[[92,240],[140,262],[70,268]].map(p=>C(...p,8,'#ffb81c')).join('')+R(230,176,300,154,'#fff6e8',4)+R(410,176,120,154,'#eddcc6',4)+P('M205 184 L380 92 L555 184 Z','#0f7c7a')+P('M380 92 L555 184 L430 184 Z','#0b6260')+R(262,212,66,56,'#9adbe6',4)+R(293,212,4,56,'#fff')+R(364,214,56,116,'#e8416b',4)+C(409,274,4,'#fff')+R(450,212,56,56,'#9adbe6',4)+[0,1,2,3,4,5,6].map(i=>R(570+i*34,284,12,46,'#fff',3)).join('')+R(560,296,240,8,'#fff');
  case'school':return b+sun+cloud(90,60,.9)+land[reg]()+gr('#e5c07b','#caa25a')+R(120,146,560,184,'#fff3d6')+R(120,234,560,8,'#e0b45c')+P('M90 152 L150 86 L650 86 L710 152 Z','#e8416b')+P('M650 86 L710 152 L480 152 L470 86 Z','#c93159')+[0,1,2,3,4,5].map(i=>[166,252].map(y=>R(146+i*90,y,56,48,'#69c4d6',3)+R(172+i*90,y,4,48,'#fff')).join('')).join('')+R(332,96,136,38,'#fff',6)+T(400,123,24,'โรงเรียน','#7a2140')+R(60,70,6,262,'#eee')+R(66,74,58,8,'#d8283f')+R(66,82,58,6,'#fff')+R(66,88,58,12,'#2b3a8c')+R(66,100,58,6,'#fff')+R(66,106,58,8,'#d8283f');
  case'city':return b+sun+cloud(200,56,.8)+land.bkk()+R(0,300,800,30,'#7cc07a')+tree(60,322,.7)+tree(740,322,.8)+gr('#8e8aa0','#b8b4c6')+[40,200,360,520,680].map(x=>R(x,396,80,7,'#fff',3)).join('');
@@ -83,7 +83,7 @@ case'labm':return wall('#efe9f7','#bdb4cc','#978cab')+counter+R(40,40,230,190,'#
  return b;
 }
 function drawScene(key,S){
- let[k,who]=key.split('+');if(S.era)return hdraw(k,who,S);SK1='#e9b088';SK2='#d2926a';const reg=S.reg,a=S.age;if(a<1)k='crib';const o={long:S.g=='f',shirt:a<19&&k=='school'?'#fff':'#e8416b',shirt2:a<19&&k=='school'?'#dfe6f0':'#c93159',pants:a<19&&k=='school'?'#2b3a6b':'#34406b'};
+ let[k,who]=key.split('+');if(S.era)return hdraw(k,who,S);SK1='#e9b088';SK2='#d2926a';const reg=S.reg,a=S.age;if(a<1)k='crib';const o={long:S.g=='f',shirt:a<19&&k=='school'?'#fff':S.g=='f'?'#e8416b':'#1f8fc4',shirt2:a<19&&k=='school'?'#dfe6f0':S.g=='f'?'#c93159':'#1876a4',pants:a<19&&k=='school'?'#2b3a6b':'#34406b'};
  if(k.startsWith('lab')){o.coat=1;o.shirt='#0f7c7a';o.shirt2='#0f7c7a'}
  if(k=='market'&&S.job=='food')o.apron='#ffb81c';
  if(k=='garage'){o.shirt='#3f6fb0';o.shirt2='#345d96';o.pants='#345d96'}
@@ -99,8 +99,8 @@ function drawScene(key,S){
  if(who=='d')g+=dog(X);
  if(who=='m')g+=person(X+40,30,{long:1,shirt:'#7cc04a',shirt2:'#67a83a',pants:'#7a3a5a'});
  if(who=='f')g+=person(X+40,32,{shirt:'#3f6fb0',shirt2:'#345d96',pants:'#4b3a5a'});
- if(k=='crib'&&a<2)return g+newborn(x-30,o.sad);
- if(a<2)return g+crawl(x-10,o.sad,'#e8416b');
+ if(k=='crib'&&a<2)return g+newborn(x-30,o.sad,0,S.g=='f'?'#ffc4d2':'#a9dcf5');
+ if(a<2)return g+crawl(x-10,o.sad,S.g=='f'?'#e8416b':'#1f8fc4');
  return g+person(x,a,o);
 }
 
