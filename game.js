@@ -12,11 +12,11 @@ const DEP={dc:'แผนกเคมีคลินิก',dm:'แผนกจ�
 const NM={f:['มะลิ','ใบเตย','น้ำฝน','ข้าวหอม','พลอย','จันทร์'],m:['ต้นกล้า','ภูผา','ก้อง','ดิน','ตะวัน','เมฆ']};
 const ST={he:'สุขภาพ',ha:'ความสุข',sk:'ความรู้',fr:'คนรอบข้าง'};
 const FZ=[['ปกติ',18],['ใหญ่',20],['ใหญ่มาก',25]];
-const PV=4,M=()=>MODES[S.mode]||MODES.thai,PL=()=>M().plan;
-let S={v:1,view:'home'},U={fz:1,hold:null,stop:false,snd:true,album:[],hist:{},dh:{}};
+const PV=4,M=()=>MODES[S.mode]||MODES.thai,PL=()=>S.pl||M().plan,ER=()=>S.era&&ERAS[S.era];
+let S={v:1,view:'home'},U={fz:1,hold:null,stop:false,snd:true,album:[],hist:{},dh:{},eh:{}};
 const KEY='kerdma1';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,U}))}catch(e){}};
-const sub=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>S.sl&&S.sl[k]!=null?S.sl[k]:{n:S.n,p:S.p,k:S.k}[k]??m),fill=t=>esc(sub(t));
+const sub1=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>S.sl&&S.sl[k]!=null?S.sl[k]:{n:S.n,p:S.p,k:S.k}[k]??(ER()?ER().w[k]??(/^j\d$/.test(k)?ER().jobs[k[1]]:m):m)),sub=t=>sub1(sub1(t)),fill=t=>esc(sub(t));
 /* สุ่มคำให้เรื่องที่ประกอบใหม่ */
 const slots=e=>{if(!e.g)return{};const v=typeof e.v=='function'?e.v(S):e.v,o=v?{...pick(v)}:{};for(const k in e.x||{})o[k]=pick(e.x[k]).replace(/\{p\}/g,S.p);return o};
 /* เลือกเรื่องที่เคยเจอน้อยที่สุดก่อน นับข้ามทุกชีวิต */
@@ -38,9 +38,10 @@ function born(par,mode){
  he:r(58,82),ha:r(55,75)+(par&&par.f.kidhappy?8:0),sk:r(26,42)+(par?Math.round(par.sk/12):0),fr:r(30,46),age:0,i:-1,f:{},seen:[],log:[],job:'',ev:'',res:null,note:'',sl:{},dd:[],di:[],w2:0,lr:0,pv:PV,dr:!par&&mo.dr||pick(Object.keys(DREAM))};
  if(mo.st&&!par)for(const k in ST)S[k]=cl(S[k]+mo.st);
  S.p=pick([...NM.f,...NM.m].filter(x=>x!=S.n));S.kg=pick(['f','m']);S.k=pick(NM[S.kg].filter(x=>x!=S.n&&x!=S.p));
+ if(mo.hist){Object.assign(S,eraBorn(U.eh));const e=ER();S.n=pick(e[S.g]);S.p=pick([...e.f,...e.m].filter(x=>x!=S.n));S.dr='';S.bt=S.bt.replace(/ พยาบาล.*/,'').replace('ไฟดับทั้งเมือง','ฟ้าใสเป็นพิเศษ').replace('มีงานวัดพอดี','มีงานฉลองพอดี').replace(/ หนัก [\d,]+ กรัม/,'')}
  show();
 }
-const span=()=>62+Math.round(S.he*.24+S.ha*.08);
+const span=()=>Math.min(S.era=='berlin'?82:120,62+Math.round(S.he*.24+S.ha*.08));
 function next(){
  S.res=null;S.note='';S.di=[];S.dd=S.dd||[];
  for(;;){
@@ -54,19 +55,21 @@ function next(){
    if(!av.length)continue;e=fresh(av)}
   else if(e.c&&!e.c(S))continue;
   const y=st[0]-S.age,old=S.age;S.age=st[0];
-  if(S.job&&old<60){let inc=JOB[S.job][1]*(1+(old-22)*.025)*12*y*(.07+S.sk/1300);if(S.f.kid)inc-=9000*y;if(S.f.mort)inc-=14000*y;S.m+=inc;S.note=inc>=0?`ช่วง ${y} ปีที่ผ่านมา คุณเก็บเงินได้ ${baht(inc)}`:`ช่วง ${y} ปีที่ผ่านมา รายจ่ายมากกว่ารายได้ เงินลดลง ${baht(-inc)}`}
+  if(S.era);
+  else if(S.job&&old<60){let inc=JOB[S.job][1]*(1+(old-22)*.025)*12*y*(.07+S.sk/1300);if(S.f.kid)inc-=9000*y;if(S.f.mort)inc-=14000*y;S.m+=inc;S.note=inc>=0?`ช่วง ${y} ปีที่ผ่านมา คุณเก็บเงินได้ ${baht(inc)}`:`ช่วง ${y} ปีที่ผ่านมา รายจ่ายมากกว่ารายได้ เงินลดลง ${baht(-inc)}`}
   else if(old>=60){const c=24000*y;S.note=S.m>=c?`ช่วง ${y} ปีที่ผ่านมา คุณใช้เงินเก็บไป ${baht(c)}`:'เงินเก็บใกล้หมดแล้ว คุณต้องใช้จ่ายอย่างระวังมากขึ้น';if(S.m<c)S.ha=cl(S.ha-6);S.m-=c}
   if(S.m<0)S.m=0;
   const dk=Math.min(1,PL().length/34)*(S.age<6?0:1);S.fr=cl(S.fr-y*.8*dk);S.ha=cl(S.ha-y*.7*dk);
   if(S.age>40)S.he=cl(S.he-y*(S.age>60?1.1:.7)*dk);
   if(S.he<=0)return end();
-  const lr=Math.max(18,S.lr||0,S.lr?0:old);if(old>=18&&S.age-lr>=3){S.di=diary(lr,S.age);S.lr=S.age}
+  const lr=Math.max(18,S.lr||0,S.lr?0:old);if(!S.era&&old>=18&&S.age-lr>=3){S.di=diary(lr,S.age);S.lr=S.age}
   S.sl=slots(e);S.ev=e.id;S.seen.push(e.id);U.hist[e.id]=(U.hist[e.id]||0)+1;S.view=S.di.length?'road':'event';return show();
  }
 }
 function choose(n){
  const E0=EV[S.ev],c=E0.ch[n],one=t=>Array.isArray(t)?pick(t):t,ok=!c.p||Math.random()<c.p,e={...(ok?c.e:c.e2||c.e)},m0=S.m;
  for(const k in ST)if(e[k]){const o=S[k];S[k]=cl(o+(e[k]>0?Math.max(1,e[k]*Math.min(1,(100-o)/65)):e[k]));e[k]=S[k]-o}
+ if(S.era)delete e.m;if(c.hj!=null)S.hj=ER().jobs[c.hj];if(E0.fact)(S.fx=S.fx||[]).push(S.ev);
  if(e.m&&E0.g&&!E0.main&&!c.need)e.m=Math.round(e.m*(.75+Math.random()*.6)/500)*500;
  if(e.m){S.m=Math.max(0,S.m+e.m);e.m=S.m-m0}
  const f=ok?c.f:c.f2;if(f)f.split(',').forEach(x=>S.f[x]=1);
@@ -75,7 +78,7 @@ function choose(n){
  S.log.push([S.age,sub(E0.title),sub(c.t).replace(/[“”]/g,'')]);
  S.res={r:one(ok?c.r:c.r2)+x,e};S.view='result';beep(...(ok&&(e.ha||0)>=0?[523,659,784]:[392,330]));show();
 }
-const title=()=>S.he<=0&&S.age<60?['ดาวที่ส่องแสงสั้น ๆ','ชีวิตของคุณไม่ยาวนัก แต่ทุกคนที่เคยเจอคุณยังพูดถึงคุณอยู่']:
+const title=()=>S.era?HTITLE(S):S.he<=0&&S.age<60?['ดาวที่ส่องแสงสั้น ๆ','ชีวิตของคุณไม่ยาวนัก แต่ทุกคนที่เคยเจอคุณยังพูดถึงคุณอยู่']:
  S.f.expert&&S.sk>=85&&S.ha>=55?['ตำนานแห่งห้องแล็บ','เครื่องตรวจในแล็บยังมีชื่อที่คุณตั้งไว้ และทุกคนยังทักมันทุกเช้า']:
  S.f.head&&S.fr>=62?['หัวหน้าที่ทุกคนคิดถึง','ตารางเวรวันนั้นว่างทั้งแล็บ เพราะทุกคนขอมาส่งคุณ']:
  S.f.clinic&&S.fr>=58?['คลินิกใจดีหน้าปากซอย','ป้ายร้านยังอยู่ที่เดิม และมีคนเอาทุเรียนมาวางไว้หน้าประตู']:
@@ -86,21 +89,22 @@ const title=()=>S.he<=0&&S.age<60?['ดาวที่ส่องแสงส�
  S.sk>=78?['ผู้รู้แห่งยุค','คำสอนของคุณยังถูกพูดต่อในหมู่คนรุ่นหลัง']:
  S.ha>=76?['คนที่ยิ้มได้ทุกวัน','คุณอาจไม่มีทุกอย่าง แต่คุณพอใจกับสิ่งที่มี']:
  S.m<150000?['นักสู้ตัวจริง','เงินไม่เคยเหลือมาก แต่คุณไม่เคยยอมแพ้เลยสักวัน']:['คนธรรมดาที่ไม่ธรรมดา','ไม่มีใครใช้ชีวิตเหมือนคุณอีกแล้วในโลกนี้'];
-function end(){S.view='end';S.t=title();U.album.unshift([S.n,S.age,S.t[0],S.job?JOB[S.job][0]:'ยังไม่ได้ทำงาน']);U.album.length=Math.min(U.album.length,8);beep(523,494,440,392,523);show()}
+function end(){S.view='end';S.t=title();U.album.unshift([S.n,S.age,S.t[0],S.era?ER().name:S.job?JOB[S.job][0]:'ยังไม่ได้ทำงาน']);U.album.length=Math.min(U.album.length,8);beep(523,494,440,392,523);show()}
 
 const lvl=v=>v>=75?'ดีมาก':v>=50?'ดี':v>=30?'พอใช้':'ต้องระวัง';
-const stats=()=>`<section class="stats" aria-label="ชีวิตตอนนี้">${Object.entries(ST).map(([k,t])=>`<div class="${S[k]<30?'low':''}"><span><span>${t}</span><span>${lvl(S[k])}</span></span><i><b style="width:${S[k]}%"></b></i></div>`).join('')}<div class="cash"><span>${S.job?'เงินเก็บของคุณ':'เงินของครอบครัว'}</span><b>${baht(S.m)}</b></div></section>`;
+const stats=()=>`<section class="stats" aria-label="ชีวิตตอนนี้">${Object.entries(ST).map(([k,t])=>`<div class="${S[k]<30?'low':''}"><span><span>${t}</span><span>${lvl(S[k])}</span></span><i><b style="width:${S[k]}%"></b></i></div>`).join('')}${S.era?'':`<div class="cash"><span>${S.job?'เงินเก็บของคุณ':'เงินของครอบครัว'}</span><b>${baht(S.m)}</b></div>`}</section>`;
 const old=a=>a?`อายุ ${a} ปี`:'แรกเกิด';
-const who=()=>`<p class="who">${esc(S.n)} ${old(S.age)}${S.job?` เป็น${S.age>=60?'อดีต':''}${JOB[S.job][0]}`:''}</p>`;
+const who=()=>`<p class="who">${esc(S.n)} ${old(S.age)}${S.job?` เป็น${S.age>=60?'อดีต':''}${JOB[S.job][0]}`:S.hj?` เป็น${S.age>=60?'อดีต':''}${S.hj}`:''}${S.era?`<br>${ER().name} · ${yearText(S.by+S.age)}`:''}</p>`;
+const factBox=id=>{const e=EV[id];return`<aside class="fact"><b>เรื่องจริง</b><p>${esc(e.fact)}</p><p class="src">อ้างอิง: ${e.src.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p></aside>`};
 const HOMEPIC={reg:'isan',age:9,g:'f',job:''};
 function show(){
  let h='',sc,D=S;
  if(S.view=='home'){sc='home+d';D=HOMEPIC;h=`<h1 tabindex="-1">เกิดมาทั้งที</h1><p>ทุกคนเริ่มจากทารกตัวเล็ก ๆ เหมือนกัน แต่เลือกที่เกิดไม่ได้ จากนั้นชีวิตเป็นของคุณ</p><p>สิ่งที่เลือกไว้ตอนเด็ก อาจย้อนกลับมาหาคุณอีกครั้งตอนโต</p>${U.hold?`<button class="go" data-a="back">เล่นต่อ: ${esc(U.hold.n)} ${old(U.hold.age)}</button>`:''}<h3>อยากใช้ชีวิตแบบไหน</h3>${Object.entries(MODES).map(([k,m])=>`<button class="choice" data-m="${k}">${m.name}<small>${m.desc}</small></button>`).join('')}${window.INSTALL?INSTALL():''}${U.album.length?`<h3>ชีวิตที่เคยใช้มา</h3><ul class="tl">${U.album.map(a=>`<li>${esc(a[0])} — ${esc(a[2])}<span>${esc(a[3])} อายุ ${+a[1]} ปี</span></li>`).join('')}</ul>`:''}<p class="who">เรื่องและตัวละครแต่งขึ้น โอกาสต่าง ๆ ในเกมไม่ใช่สถิติจริง</p>`}
- else if(S.view=='birth'){sc='crib+m';h=`<p class="who">โหมด${M().name}</p><h2 tabindex="-1">อุแว้! คุณเกิดแล้ว</h2>${S.bt?`<p>${S.bt}</p>`:''}<p>คุณเกิดที่${REG[S.reg]} ${REGT[S.reg]}</p><p>${S.par?`คุณเป็นลูกของ ${esc(S.par)} นี่คือรุ่นที่ ${S.gen} ของครอบครัว `:''}ครอบครัวของคุณ<b>${WE[S.w][0]}</b> มีเงินเก็บ ${baht(S.m)}</p>${S.dr?`<p>ความฝันวัยเด็กของคุณคือ <b>${DREAM[S.dr][0]}</b></p>`:''}<label for="nm">ชื่อเล่นของคุณ (เปลี่ยนได้)</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(S.n)}"><button class="go" data-a="next">เริ่มใช้ชีวิต</button>${S.par?'':'<button class="go alt" data-a="born">สุ่มเกิดใหม่</button>'}${stats()}`}
+ else if(S.view=='birth'){sc=S.era?'h+m':'crib+m';h=`<p class="who">โหมด${M().name}${S.era?` · ${yearText(S.by)}`:''}</p><h2 tabindex="-1">อุแว้! คุณเกิดแล้ว</h2>${S.bt?`<p>${S.bt}</p>`:''}${S.era?`<p>คุณเกิดที่ <b>${ER().name}</b> ${yearText(S.by)}</p><p>${ER().birth}</p>`:`<p>คุณเกิดที่${REG[S.reg]} ${REGT[S.reg]}</p><p>${S.par?`คุณเป็นลูกของ ${esc(S.par)} นี่คือรุ่นที่ ${S.gen} ของครอบครัว `:''}ครอบครัวของคุณ<b>${WE[S.w][0]}</b> มีเงินเก็บ ${baht(S.m)}</p>`}${S.dr?`<p>ความฝันวัยเด็กของคุณคือ <b>${DREAM[S.dr][0]}</b></p>`:''}<label for="nm">ชื่อเล่นของคุณ (เปลี่ยนได้)</label><input id="nm" maxlength="14" autocomplete="off" value="${esc(S.n)}"><button class="go" data-a="next">เริ่มใช้ชีวิต</button>${S.par?'':'<button class="go alt" data-a="born">สุ่มเกิดใหม่</button>'}${stats()}`}
  else if(S.view=='road'){sc=S.age>=60?'house'+(S.f.mate?'+p':''):S.job?JS[S.job]:'city';h=who()+`<h2 tabindex="-1">ระหว่างทาง</h2><ul class="tl">${S.di.map(d=>`<li><span>อายุ ${d[0]} ปี</span>${esc(d[1])}</li>`).join('')}</ul>${S.note?`<p class="who">${S.note}</p>`:''}<button class="go" data-a="walk">ไปต่อ</button>${stats()}`}
  else if(S.view=='event'){const e=EV[S.ev];sc=sub(e.scene);h=who()+`<h2 tabindex="-1">${fill(e.title)}</h2>${S.note&&!(S.di||[]).length?`<p class="who">${S.note}</p>`:''}${paras(e.text)}`+e.ch.map((c,i)=>{const on=(M().only||{})[S.ev];if(on?!on(c):c.c&&!c.c(S))return'';const no=c.need&&S.m<c.need;const hint=no?`ยังเลือกไม่ได้ ต้องมีเงิน ${baht(c.need)}`:[c.h,c.p&&`โอกาสสำเร็จ${c.p<.15?'น้อยมาก':c.p<.45?'ค่อนข้างน้อย':c.p<=.55?'ครึ่งต่อครึ่ง':'ค่อนข้างมาก'}`].filter(Boolean).join(' · ');return`<button class="choice" data-c="${i}"${no?' disabled':''}>${fill(c.t)}${hint?`<small>${hint}</small>`:''}</button>`}).join('')+stats()}
- else if(S.view=='result'){const e=EV[S.ev];sc=sub(e.scene);const it=Object.entries(S.res.e).filter(x=>x[1]);h=who()+`<h2 tabindex="-1">แล้วก็เป็นแบบนี้</h2>${paras(S.res.r)}${it.length?`<ul class="eff">${it.map(([k,v])=>`<li><span>${k=='m'?'เงิน':ST[k]}</span><span class="${v>0?'up':'dn'}">${v>0?'เพิ่มขึ้น':'ลดลง'} ${k=='m'?baht(Math.abs(v)):Math.abs(v)}</span></li>`).join('')}</ul>`:''}<button class="go" data-a="next">ไปต่อ</button>${stats()}`}
- else{sc='house'+(S.f.mate?'+p':S.f.dog?'+d':'');h=`<p class="who">${esc(S.n)} จากไปอย่างสงบ ในวัย ${S.age} ปี</p><h2 tabindex="-1">“${S.t[0]}”</h2><p>${S.t[1]}</p><p>${S.job?`คุณเป็น${JOB[S.job][0]}${DEP[Object.keys(DEP).find(k=>S.f[k])]||''} `:''}${S.f.mate?`ใช้ชีวิตคู่กับ ${esc(S.p)} `:''}${S.f.kid?`และมีลูกชื่อ ${esc(S.k)}`:''}</p>${S.dr?`<p>ตอนเด็กคุณฝันว่าจะ${DREAM[S.dr][0]} ${DREAM[S.dr][1](S)?'<b class="up">และคุณทำได้จริง</b>':'<b>ฝันนั้นไม่เป็นจริง</b> แต่ชีวิตก็พาคุณไปเจอเรื่องอื่นแทน'}</p>`:''}${S.f.kid?`<button class="go" data-a="heir">เล่นต่อเป็น ${esc(S.k)} (รุ่นลูก)</button>`:''}<button class="go ${S.f.kid?'alt':''}" data-a="born">เกิดใหม่เป็นคนอื่น</button><button class="go alt" data-a="home">เลือกโหมดอื่น</button>${stats()}<h3>เรื่องราวที่คุณเลือก</h3><ul class="tl">${S.log.map(l=>`<li>${fill(l[1])}<span>${old(l[0])} เลือก: ${fill(l[2])}</span></li>`).join('')}</ul>`}
+ else if(S.view=='result'){const e=EV[S.ev];sc=sub(e.scene);const it=Object.entries(S.res.e).filter(x=>x[1]);h=who()+`<h2 tabindex="-1">แล้วก็เป็นแบบนี้</h2>${paras(S.res.r)}${it.length?`<ul class="eff">${it.map(([k,v])=>`<li><span>${k=='m'?'เงิน':ST[k]}</span><span class="${v>0?'up':'dn'}">${v>0?'เพิ่มขึ้น':'ลดลง'} ${k=='m'?baht(Math.abs(v)):Math.abs(v)}</span></li>`).join('')}</ul>`:''}${e.fact?factBox(S.ev):''}<button class="go" data-a="next">ไปต่อ</button>${stats()}`}
+ else{sc=S.era?'h'+(S.f.mate&&S.he>0?'+p':''):'house'+(S.f.mate?'+p':S.f.dog?'+d':'');h=`<p class="who">${esc(S.n)} จากไป${S.era&&S.he<=0?'':'อย่างสงบ'} ในวัย ${S.age} ปี${S.era?`<br>${ER().name} · ${yearText(S.by+S.age)}`:''}</p><h2 tabindex="-1">“${S.t[0]}”</h2><p>${S.t[1]}</p><p>${S.hj?`คุณเป็น${S.hj} `:''}${S.job?`คุณเป็น${JOB[S.job][0]}${DEP[Object.keys(DEP).find(k=>S.f[k])]||''} `:''}${S.f.mate?`ใช้ชีวิตคู่กับ ${esc(S.p)} `:''}${S.f.kid?`และมีลูกชื่อ ${esc(S.k)}`:''}</p>${S.dr?`<p>ตอนเด็กคุณฝันว่าจะ${DREAM[S.dr][0]} ${DREAM[S.dr][1](S)?'<b class="up">และคุณทำได้จริง</b>':'<b>ฝันนั้นไม่เป็นจริง</b> แต่ชีวิตก็พาคุณไปเจอเรื่องอื่นแทน'}</p>`:''}${S.f.kid?`<button class="go" data-a="heir">เล่นต่อเป็น ${esc(S.k)} (รุ่นลูก)</button>`:''}<button class="go ${S.f.kid?'alt':''}" data-a="born">${S.era?'ย้อนเวลาอีกครั้ง':'เกิดใหม่เป็นคนอื่น'}</button><button class="go alt" data-a="home">เลือกโหมดอื่น</button>${stats()}${(S.fx||[]).length?`<h3>เหตุการณ์จริงที่คุณผ่านมา</h3>${S.fx.map(x=>`<h4>${fill(EV[x].title)}</h4>${factBox(x)}`).join('')}<p class="who">ตัวละคร ทางเลือก และเรื่องประจำวันแต่งขึ้น ส่วนกล่อง “เรื่องจริง” มีแหล่งอ้างอิงทุกข้อ</p>`:''}<h3>เรื่องราวที่คุณเลือก</h3><ul class="tl">${S.log.map(l=>`<li>${fill(l[1])}<span>${old(l[0])} เลือก: ${fill(l[2])}</span></li>`).join('')}</ul>`}
  if(!/home|end/.test(S.view))h+='<button class="go alt" data-a="home">พักไว้ แล้วกลับหน้าแรก</button>';
  if(M().auto&&!/home|end/.test(S.view))h='<button class="go alt hold" data-a="stop">'+(U.stop?'เดินเรื่องต่อ':'หยุดไว้ก่อน')+'</button>'+h;
  pic.innerHTML=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice">${drawScene(sc,D)}</svg>`;
@@ -116,11 +120,11 @@ let tm;function auto(){
  tm=setTimeout(go,Math.min(14000,2200+n*45)*(window.FAST||1));
 }
 main.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.c!=null)return choose(+b.dataset.c);if(b.dataset.m){beep(440,660);return born(null,b.dataset.m)}beep(440);({born:()=>born(),next,walk:()=>{S.view='event';show()},heir:()=>born(S),home:()=>{if(S.view!='end')U.hold=S;S={v:1,view:'home'};show()},back:()=>{S=U.hold;U.hold=null;show()},stop:()=>{U.stop=!U.stop;show()}})[b.dataset.a]()});
-main.addEventListener('input',e=>{if(e.target.id=='nm'){S.n=e.target.value.trim()||NM[S.g][0];save()}});
+main.addEventListener('input',e=>{if(e.target.id=='nm'){S.n=e.target.value.trim()||(ER()||NM)[S.g][0];save()}});
 const ui=()=>{document.documentElement.style.setProperty('--fs',FZ[U.fz][1]+'px');$('fz').textContent='ตัวหนังสือ: '+FZ[U.fz][0];$('snd').textContent='เสียง: '+(U.snd?'เปิด':'ปิด')};
 $('fz').onclick=()=>{U.fz=(U.fz+1)%3;ui();save()};$('snd').onclick=()=>{U.snd=!U.snd;ui();save();beep(523)};
 const fix=h=>h&&h.pv!==PV&&h.i>=0?{...h,i:(MODES[h.mode]||MODES.thai).plan.filter(x=>x[0]<=h.age).length-1,pv:PV}:h;
-const start=d=>{try{const o=d&&d.S?d:JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.S&&o.S.v===1){U={...U,...o.U};U.hist=U.hist||{};U.dh=U.dh||{};U.hold=fix(U.hold);if(!o.S.ev||EV[o.S.ev]){S=o.S;if(S.view!='home'&&S.pv!==PV){if(S.i>=0)S.i=PL().filter(x=>x[0]<=S.age).length-1;S.pv=PV}}}}catch(e){}ui();show()};
+const start=d=>{try{const o=d&&d.S?d:JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.S&&o.S.v===1){U={...U,...o.U};U.hist=U.hist||{};U.dh=U.dh||{};U.eh=U.eh||{};U.hold=fix(U.hold);if(!o.S.ev||EV[o.S.ev]){S=o.S;if(S.view!='home'&&S.pv!==PV){if(S.i>=0)S.i=PL().filter(x=>x[0]<=S.age).length-1;S.pv=PV}}}}catch(e){}ui();show()};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S,U}));
 hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
