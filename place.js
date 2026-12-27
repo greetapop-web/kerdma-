@@ -67,11 +67,11 @@ function leaveHome(let_){if(!S.f.house)return;const n=homeN(),v=S.hv||0;
  delete S.f.house;S.hv=0;S.mort=0;S.mp=0;S.home={k:'rent'}}
 function getHome(k,base,loan){if(nmd(S))nomLeave(1);const m=HM(S);leaveHome(0);S.f.house=1;S.home={k};S.hv=price(base*m);if(loan){S.mort=15;S.mp=price(base*m*.058)}}
 /* ย้าย: i = ลำดับเมือง หรือ null = กลับบ้านเกิด */
-function relo(s,k,i,how){
+function relo(s,k,i,how){const c0=s.c,at0=s.at||'';
  if(k!=s.c){const vv=(s.veh||[]).reduce((x,v)=>x+v.v*.85,0);if(vv){s.m+=vv;s.veh=[];say(`คุณขายพาหนะทั้งหมดก่อนย้ายประเทศ ได้เงินมา ${short(vv)}`)}const fx=(s.as||[]).filter(a=>/shop|herd|field|ride|boat/.test(a.k));if(fx.length){const v=fx.reduce((x,a)=>x+a.v*.9,0);s.m+=v;s.as=s.as.filter(a=>!fx.includes(a));say(`คุณขาย${fx.map(a=>a.n).join(' ')}ก่อนย้าย ได้เงินมา ${short(v)}`)}}
  leaveHome(how=='let');const L=[,-.1,0,.12],a=L[lvl(s)];s.c=k;s.moved=k!=s.c0?1:0;s.hs=C[k].hs;
  if(i==null&&k==s.c0){s.at='';s.city=s.city0||0;s.pl2=s.pl0;s.home={k:'born'}}else{const c=CT[k][i||0];s.at=c.n;s.city=c.z>1?1:0;s.home={k:'rent'}}
- s.rz=Math.max(-.3,(s.rz||0)+L[lvl(s)]-a);place(s)}
+ s.rz=Math.max(-.3,(s.rz||0)+L[lvl(s)]-a);place(s);moved_(s,c0,at0)}
 
 /* ---------- ซื้อบ้านหรือคอนโด ---------- */
 DEC.house.t='ที่อยู่ที่มีชื่อคุณ';DEC.house.x='{hx}';DEC.house.again=1;
@@ -107,4 +107,4 @@ function goDo(g){beep(587);const a=g[0],v=g.slice(1);
  if(R()>visa(k)){S.m-=co*.2;S.dl=bump({ha:-5});dlg.close();say(`สถานทูต${C[k].name}ส่งซองกลับมา ข้างในมีกระดาษหนึ่งแผ่นกับคำว่าเสียใจด้วย ปีหน้ายื่นใหม่ได้`,{key:1,ch:'ขอย้ายไป'+C[k].name,d:chg(S.dl,S.m-m0)});return render()}
  S.m-=co;if(nmd(S)){S.nomOff=1;if(/herd|dive/.test(S.job)){S.job='';S.wait=S.age}}const to=gv.i=='b'?null:gv.i,home_=to==null;relo(S,k,to,v=='l'?'let':'sell');if(ab)S.f.trav=1;const w=S.mate?` ${S.mate.n} นั่งข้างคุณตลอดทาง`:'';
  S.dl=bump(home_?{ha:9,fr:6}:ab?{sk:6,ha:4,fr:-8}:lvl(S)==1?{ha:7,he:4,fr:-3}:{sk:4,ha:4,fr:-5});dlg.close();
- say((home_?'กลิ่นอากาศทำให้คุณยืนนิ่งอยู่หน้าบ้านนานมาก':ab?pick([`เครื่องบินลงจอดที่${S.at}ตอนกลางคืน ไฟข้างล่างเหมือนดาวที่ร่วงลงมา`,`วันแรกใน${S.at} คุณหลงทางสามรอบ และจำชื่อถนนได้หนึ่งสาย`]):lvl(S)==1?`คืนแรกใน${S.at}เงียบจนนอนไม่หลับ คืนที่เจ็ดคุณหลับยาวกว่าที่เคย`:`คุณมาถึง${S.at}พร้อมกระเป๋าสองใบ กับที่อยู่บนเศษกระดาษหนึ่งแผ่น`)+w,{key:1,ch:`ย้ายไป${home_?'บ้านเกิด':S.at}${ab?' '+C[k].name:''}`,d:chg(S.dl,-co)});render()}
+ say((home_?'กลิ่นอากาศทำให้คุณยืนนิ่งอยู่หน้าบ้านนานมาก':ab?pick([`เครื่องบินลงจอดที่${S.at}ตอนกลางคืน ไฟข้างล่างเหมือนดาวที่ร่วงลงมา`,`วันแรกใน${S.at} คุณหลงทางสามรอบ และจำชื่อถนนได้หนึ่งสาย`]):lvl(S)==1?`คืนแรกใน${S.at}เงียบจนนอนไม่หลับ คืนที่เจ็ดคุณหลับยาวกว่าที่เคย`:`คุณมาถึง${S.at}พร้อมกระเป๋าสองใบ กับที่อยู่บนเศษกระดาษหนึ่งแผ่น`)+w,{key:1,ch:`ย้ายไป${home_?'บ้านเกิด':S.at}${ab?' '+C[k].name:''}`,d:chg(S.dl,-co)});if(S.nx){const n=S.nx;S.nx='';if(S.job)open1(DEC[n])}render()}

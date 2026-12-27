@@ -5,22 +5,29 @@ const NOMW={shop:'พ่อค้าแม่ค้าเร่ตามเส�
 const placeNo=(s,k)=>{if(!WORK[k])return'';if(nmd(s))return NOMJ.test(k)?'':'งานนี้ไม่มีในที่พักเร่ร่อน';if(/^(herd|dive)$/.test(k))return'ต้องใช้ชีวิตเร่ร่อน';const l=lvl(s);if(TOWN[k]>l)return'ที่นี่ไม่มีงานนี้ ต้องอยู่เมืองใหญ่กว่านี้';if(k=='farm'&&l>1)return'ในเมืองไม่มีที่ให้ทำไร่';if(k=='fish'&&!/coast|rice|tropic/.test(s.bio))return'แถวนี้ไม่มีน้ำให้หาปลา';return''};
 const skx=(s,k)=>(s.sx||{})[k]||0;
 /* ยังขาดอะไร จึงจะทำงานนี้ได้ */
-const jobNo=(s,k)=>{const f=(...a)=>degs(s).some(d=>a.includes(d.f)),old=s.f.uni&&!degs(s).length;if(!degOk(s,k))return NEEDL[k]?`ต้องจบ${DEGN[NEEDL[k]]}`:`ต้องจบคณะ${NEEDF[k].split(' ').map(facN).join('หรือ')}`;
+const jobNo=(s,k)=>{const f=(...a)=>degs(s).some(d=>a.includes(d.f)),old=s.f.uni&&!degs(s).length;if(!degOk(s,k))return NEEDL[k]?`ต้องจบ${DEGN[NEEDL[k]]}`:NEEDG[k]?`ต้องจบปริญญาโท${facN(NEEDG[k].split(' ')[0])}`:`ต้องจบคณะ${NEEDF[k].split(' ').slice(0,2).map(facN).join('หรือ')}`;
  if(inField(s,k))return'';switch(k){
  case'dev':return f('eng','sci')||skx(s,'code')>=5?'':'ต้องจบคอมพิวเตอร์ หรือฝึกเขียนโปรแกรมครบ 5 ครั้ง';
  case'office':return s.f.uni||s.f.high&&s.sk>=50?'':'ต้องจบมัธยมและมีความรู้ 50';
  case'write':return skx(s,'art')>=3||old?'':'ต้องฝึกเขียนหรือวาดครบ 3 ครั้ง';
  case'music':return skx(s,'music')>=3?'':'ต้องฝึกดนตรีครบ 3 ครั้ง';
  case'craft':return skx(s,'art')>=2||s.sk>=32?'':'ต้องฝึกงานฝีมือ 2 ครั้ง';
+ case'design':return skx(s,'art')>=4?'':'ต้องฝึกวาดหรืองานศิลปะ 4 ครั้ง';
+ case'chef':return skx(s,'cook')>=4?'':'ต้องฝึกทำอาหาร 4 ครั้ง';
+ case'coach':return skx(s,'sport')>=4||s.he>=78?'':'ต้องมีสุขภาพ 78';
+ case'ranger':return s.he>=60?'':'ต้องมีสุขภาพ 60';
+ case'hotel':case'guide':return s.sk>=WORK[k][2]?'':`ต้องมีความรู้ ${WORK[k][2]}`;
  case'drive':return s.f.lic?'':'ต้องมีใบขับขี่';
  case'care':return s.sk>=WORK.care[2]?'':`ต้องมีความรู้ ${WORK.care[2]}`;}return''};
 /* รายการงานให้เลือกเอง: ที่ทำได้ทั้งหมดก่อน แล้วบอกอีกสองสามงานว่ายังขาดอะไร */
 function jobPick(s,chg){
  const K0=Object.keys(WORK).filter(k=>k!=s.job&&(!/^(herd|dive)$/.test(k)||nmd(s))),pay=(x,y)=>WORK[y][1]-WORK[x][1],here=K0.filter(k=>!placeNo(s,k)&&!(k=='herd'&&NM[s.nom].sea)&&!(k=='dive'&&!NM[s.nom].sea)),can=here.filter(k=>!jobNo(s,k)).sort((x,y)=>(inField(s,y)?9:0)-(inField(s,x)?9:0)||(nmd(s)?(y==nJob(s))-(x==nJob(s)):0)||pay(x,y)),
   no=nmd(s)?[]:here.filter(k=>jobNo(s,k)).sort((x,y)=>(NEEDF[x]?1:0)-(NEEDF[y]?1:0)||pay(x,y));
- const mk=k=>({t:'เป็น'+(k==s.exj?'':'')+WORK[k][0],h:`${nmd(s)&&NOMW[k]?NOMW[k]+' ':inField(s,k)?'ตรงกับที่เรียนมา ':k==s.exj?'งานเดิม ที่ทำงานใหม่ ':''}เดือนละราว ${money(rd(wage(k)/12/100)*100)}`,sp:1,r:pick(['วันแรกคุณทำผิดเกือบทุกอย่าง วันที่ร้อยมีคนมาถามคุณแทน','คุณกลับบ้านพร้อมกลิ่นของงานติดเสื้อมาด้วย','เงินเดือนเดือนแรกหมดไปเร็วมาก แต่คุณจำได้ว่ามันรู้สึกอย่างไร']),e:{sk:3,ha:chg?4:2,he:chg?-1:0},job:k});
+ const mk=k=>({t:'เป็น'+WORK[k][0],h:`${nmd(s)&&NOMW[k]?NOMW[k]+' ':NEEDG[k]||NEEDL[k]?'งานระดับปริญญาโทขึ้นไป ':inField(s,k)?'ตรงกับที่เรียนมา ':k==s.exj?'งานเดิม ที่ทำงานใหม่ ':''}เดือนละราว ${money(rd(wage(k)/12/100)*100)}`,sp:1,r:pick(['วันแรกคุณทำผิดเกือบทุกอย่าง วันที่ร้อยมีคนมาถามคุณแทน','คุณกลับบ้านพร้อมกลิ่นของงานติดเสื้อมาด้วย','เงินเดือนเดือนแรกหมดไปเร็วมาก แต่คุณจำได้ว่ามันรู้สึกอย่างไร']),e:{sk:3,ha:chg?4:2,he:chg?-1:0},job:k});
  if(chg==1)return can.slice(0,3).map(mk).concat({t:'อยู่ที่เดิม',r:'คุณปฏิเสธไป แล้วกลับไปนั่งที่โต๊ะตัวเดิม มันยังอุ่นอยู่',e:{fr:3}});
- const a=can.slice(0,no.length?7:9).map(mk);if(!nmd(s))no.slice(0,Math.min(3,10-a.length)).forEach(k=>a.push({t:'เป็น'+WORK[k][0],h:'',no:jobNo(s,k)}));
+ /* งานตรงสายที่เมืองนี้ไม่มี: บอกให้รู้ และให้ย้ายไปทำได้เลย */
+ const far=nmd(s)?[]:K0.filter(k=>inField(s,k)&&!jobNo(s,k)&&placeNo(s,k)&&cityFor(s,k)).sort(pay).slice(0,3),fl=can.filter(k=>inField(s,k)).slice(0,5),rest=can.filter(k=>!fl.includes(k)),a=[...fl.map(mk),...far.map(k=>{const c=cityFor(s,k);return{...mk(k),t:`เป็น${WORK[k][0]}ที่${c.n}`,h:`ตรงกับที่เรียนมา ต้องย้ายไปอยู่ที่นั่น เดือนละราว ${money(rd(wage(k)/1200)*100)}`,go:'mv'+c.i}})];
+ a.push(...rest.slice(0,(no.length?7:9)-a.length).map(mk));if(!nmd(s))no.filter(k=>!NEEDG[k]).slice(0,Math.min(far.length?1:3,10-a.length)).forEach(k=>a.push({t:'เป็น'+WORK[k][0],h:'',no:jobNo(s,k)}));
  if(nmd(s))a.push({t:'เข้าเมืองไปหางานอย่างอื่น',h:'ออกจากชีวิตเร่ร่อน กลับมาทีหลังได้',r:'คุณวางกระเป๋าลงในห้องเช่า แล้วเปิดประกาศรับสมัครงาน',e:{sk:2,fr:-4},go:'city'});
  a.push(s.job?{t:'อยู่งานเดิมต่อ',r:'คุณปิดหน้าประกาศงาน แล้วกลับไปทำงานเดิมด้วยใจที่นิ่งขึ้น',e:{ha:2}}:{t:'ยังไม่เลือกตอนนี้',h:'ใช้เงินเก็บไปก่อน ปีหน้าค่อยดูใหม่',r:'คุณพับประกาศทุกใบเก็บไว้ในลิ้นชัก แล้วออกไปเดินเล่น',e:{ha:2},go:'wait'});return a}
 const goWork={city:s=>{nomLeave(1);s.job='';s.nx='work'},wait:s=>{s.wait=s.age+1}};
@@ -36,7 +43,7 @@ DEC.laid.ch=[{t:'หางานใหม่ทันที',h:'ดูงาน�
  {t:'เรียนเพิ่ม เปลี่ยนสายไปเลย',r:'คุณวางซองนั้นไว้ใต้ใบสมัครเรียน',e:{sk:3,ha:1},do:s=>{lose(s);s.f.high=1;s.nx='fac';s.rej=[]}},
  {t:'รวมตัวกับเพื่อนเปิดร้านเอง',cost:60000,p:.5,r:'ปีแรกแทบไม่มีกำไร ปีที่สามเริ่มมีคนมาขอทำงานด้วย',e:{ha:9,fr:6},do:s=>{lose(s);s.job='shop';s.rz=(s.rz||0)+.25},r2:'กิจการอยู่ได้ปีเดียว แต่ไม่มีใครโทษกัน',e2:{fr:5,sk:6,ha:-4},do2:s=>{lose(s);s.wait=s.age+1}}];
 /* ย้ายที่อยู่แล้วงานเดิมไม่มีที่ใหม่ */
-function jobFix(){if(S.era||S.sv||!S.job||S.f.ret)return;const w=placeNo(S,S.job);if(!w)return;const n=WORK[S.job][0];lose(S);say(nmd(S)?`คุณเป็น${n} แต่ใน${NM[S.nom].tent}ไม่มีงานแบบนั้นให้ทำ ต้องเลือกงานที่เข้ากับที่นี่`:`${S.at||'ที่นี่'}ไม่มีงาน${n} คุณต้องหางานใหม่ที่นี่ทำ`,{key:1})}
+function jobFix(){if(S.cm&&S.cm.j==S.job&&S.cm.c==S.c||S.era||S.sv||!S.job||S.f.ret)return;const w=placeNo(S,S.job);if(!w)return;const n=WORK[S.job][0];lose(S);say(nmd(S)?`คุณเป็น${n} แต่ใน${NM[S.nom].tent}ไม่มีงานแบบนั้นให้ทำ ต้องเลือกงานที่เข้ากับที่นี่`:`${S.at||'ที่นี่'}ไม่มีงาน${n} คุณต้องหางานใหม่ที่นี่ทำ`,{key:1})}
 K('code','edu','ฝึกเขียนโปรแกรม',[12,70],1500,18,[[3,'โปรแกรมแรกของคุณพูดคำว่าสวัสดีได้ คุณสวัสดีตอบ',{sk:4,ha:2},{do:s=>{s.sx.code=(s.sx.code||0)+1}}],[2,'คุณหาจุดผิดอยู่สามชั่วโมง มันคือจุดเดียวจริง ๆ',{sk:3,ha:-1},{do:s=>{s.sx.code=(s.sx.code||0)+1}}]],{c:s=>!s.era&&!s.st&&!inField(s,'dev'),no:s=>nmd(s)?'ที่พักไม่มีไฟและสัญญาณพอ':'' ,max:3});
 
 /* ---------- เงินของคนเร่ร่อน ---------- */

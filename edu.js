@@ -6,20 +6,21 @@ Object.assign(WORKH,{law:'อ่านละเอียด และพูด�
 const FAC={med:['แพทยศาสตร์',6,68,52000,['doc']],pha:['เภสัชศาสตร์',6,60,40000,['pharm']],vet:['สัตวแพทยศาสตร์',6,58,40000,['vet']],eng:['วิศวกรรมศาสตร์',4,57,32000,['eng','dev']],
  mt:['เทคนิคการแพทย์',4,52,30000,['lab','res']],it:['คอมพิวเตอร์',4,52,30000,['dev']],law:['นิติศาสตร์',4,50,20000,['law','office']],nur:['พยาบาลศาสตร์',4,48,26000,['nurse']],
  sci:['วิทยาศาสตร์',4,44,22000,['res','teach']],edu:['ครุศาสตร์',4,40,18000,['teach']],biz:['บริหารและบัญชี',4,36,24000,['office','shop']],art:['อักษรและศิลปะ',4,30,20000,['write','music','craft']]};
-const NEEDF={doc:'med',pharm:'pha',vet:'vet',nurse:'nur',lab:'mt',eng:'eng',teach:'edu sci art',law:'law'},NEEDL={res:2,prof:3};
+const NEEDF={doc:'med',pharm:'pha',vet:'vet',nurse:'nur',lab:'mt',eng:'eng',teach:'edu sci art',law:'law'},NEEDL={res:2,prof:3},NEEDG={};
 const DEGN=['','ปริญญาตรี','ปริญญาโท','ปริญญาเอก'],degs=s=>s.deg||[],hasL=(s,l)=>degs(s).some(d=>d.l>=l),facN=k=>FAC[k][0];
 /* เซฟเก่าที่จบก่อนมีคณะ ให้ทำงานเดิมได้เหมือนเดิม */
-const degOk=(s,k)=>NEEDL[k]?hasL(s,NEEDL[k]):!NEEDF[k]||(s.f.uni&&!degs(s).length)||degs(s).some(d=>NEEDF[k].split(' ').includes(d.f));
-const inField=(s,k)=>degs(s).some(d=>FAC[d.f][4].includes(k))||NEEDL[k]&&hasL(s,NEEDL[k]);
+const degG=(s,k)=>degs(s).some(d=>d.l>1&&NEEDG[k].split(' ').includes(d.f));
+const degOk=(s,k)=>NEEDG[k]?degG(s,k):NEEDL[k]?hasL(s,NEEDL[k]):!NEEDF[k]||(s.f.uni&&!degs(s).length)||degs(s).some(d=>NEEDF[k].split(' ').includes(d.f));
+const inField=(s,k)=>NEEDG[k]?degG(s,k):degs(s).some(d=>FAC[d.f][4].includes(k))||NEEDL[k]&&hasL(s,NEEDL[k]);
 const feeOf=(f,l)=>price(FAC[f][3]*[0,1,1.3,.8][l]),gp=(s,v)=>{if(s.st)s.st.g=Math.max(1.4,Math.min(4,s.st.g+v))};
 const stTxt=()=>`${S.st.l>1?DEGN[S.st.l]+' ':''}${facN(S.st.f)} ปี ${S.st.y+1}`;
 
 /* ---------- เลือกเรียน ---------- */
-{const p=DEC.path.ch;DEC.path.ch=s=>p(s).filter(c=>c.t!='กู้เงินเรียน').map(c=>c.t=='เรียนมหาวิทยาลัย'?{t:c.t,h:'เลือกคณะเองได้ 12 คณะ เรียน 4 ถึง 6 ปี',r:'คุณเปิดสมุดรายชื่อคณะ แล้วลากนิ้วลงมาช้า ๆ',e:{ha:3},do:s=>{s.wait=s.age;s.nx='fac';s.rej=[]}}:c)}
+{const p=DEC.path.ch;DEC.path.ch=s=>p(s).filter(c=>c.t!='กู้เงินเรียน').map(c=>c.t=='เรียนมหาวิทยาลัย'?{t:c.t,h:'เลือกคณะเองได้ 36 คณะ เรียน 4 ถึง 6 ปี',r:'คุณเปิดสมุดรายชื่อคณะ แล้วลากนิ้วลงมาช้า ๆ',e:{ha:3},do:s=>{s.wait=s.age;s.nx='fac';s.rej=[]}}:c)}
 D('fac',[18,70],'อยากเรียนอะไร','แต่ละคณะเปิดประตูไปคนละงาน ความรู้ของคุณตอนนี้ {skn}',s=>Object.keys(FAC).map(k=>{const F=FAC[k],d=s.sk-F[2],had=degs(s).some(x=>x.f==k),p=d>=8?1:Math.max(.2,.72+d*.035);return{t:F[0],h:`${F[1]} ปี${p<1?p>.7?' น่าจะติด':p>.45?' ต้องลุ้น':' ติดยาก':''} · ${WORK[F[4][0]][0].replace('นักเทคนิคการแพทย์','นักเทคนิคฯ').replace('พนักงาน','งาน')}`,sp:1,p:p<1?p:0,no:had?'เรียนจบคณะนี้แล้ว':(s.rej||[]).includes(k)?'ปีนี้สอบไม่ติด':d<-18?`ความรู้ต้องถึง ${F[2]-18}`:'',
- r:`ชื่อคุณอยู่ในประกาศของคณะ${F[0]} คุณอ่านซ้ำสามรอบเพื่อให้แน่ใจว่าสะกดถูก`,e:{ha:5},do:s=>{s.st0={f:k,l:1};s.nx='fund'},r2:`ไม่มีชื่อคุณในประกาศของคณะ${F[0]} คุณพับกระดาษเก็บ แล้วมองคณะอื่น`,e2:{ha:-3},do2:s=>{(s.rej=s.rej||[]).push(k);s.nx='fac'}}}).concat({t:'ยังไม่เรียนตอนนี้',r:'คุณปิดสมุดรายชื่อคณะ แล้วบอกตัวเองว่ามันยังอยู่ตรงนั้นเสมอ',e:{ha:1},do:s=>{s.rej=[];s.wait=s.age}}),{c:()=>0,again:1,pre:s=>{s.sl.skn=Math.round(s.sk)}});
-D('gfac',[21,75],'เรียนต่อ{glv}','อาจารย์ถามว่าคุณอยากรู้เรื่องอะไรมากพอจะอยู่กับมันอีกหลายปี',s=>{const l=s.glv||2,a=[...new Set([...degs(s).map(d=>d.f),l==2?'biz':'sci'])].slice(-4),p=Math.max(.25,Math.min(.95,(l==2?.62:.5)+(s.sk-(l==2?58:70))/60));return a.map(k=>({t:facN(k),h:`${l==2?2:4} ปี · ปีละ ${money(feeOf(k,l))}`,p,no:degs(s).some(d=>d.f==k&&d.l>=l)?'จบระดับนี้แล้ว':(s.rej||[]).includes(k)?'ปีนี้ไม่ผ่าน':'',r:'กรรมการสามคนถามคุณสี่สิบนาที แล้วคนที่เงียบที่สุดก็พยักหน้า',e:{ha:5,sk:1},do:s=>{s.st0={f:k,l};s.nx='fund'},r2:'กรรมการขอบคุณที่คุณมา และขอให้ลองใหม่ปีหน้า',e2:{ha:-3},do2:s=>{(s.rej=s.rej||[]).push(k);s.nx='gfac'}})).concat({t:'ยังไม่เรียนตอนนี้',r:'คุณเก็บใบสมัครไว้ในลิ้นชักบนสุด',e:{ha:1},do:s=>{s.rej=[]}})},{c:()=>0,again:1,pre:s=>{s.sl.glv=DEGN[s.glv||2]}});
-const NIGHT=/biz|law|it|edu|art|sci/;
+ r:`ชื่อคุณอยู่ในประกาศของคณะ${F[0]} คุณอ่านซ้ำสามรอบเพื่อให้แน่ใจว่าสะกดถูก`,e:{ha:5},do:s=>{s.st0={f:k,l:1};s.nx='fund'},r2:`ไม่มีชื่อคุณในประกาศของคณะ${F[0]} คุณพับกระดาษเก็บ แล้วมองคณะอื่น`,e2:{ha:-3},do2:s=>{(s.rej=s.rej||[]).push(k);s.nx='fac2'}}}).concat({t:'ยังไม่เรียนตอนนี้',r:'คุณปิดสมุดรายชื่อคณะ แล้วบอกตัวเองว่ามันยังอยู่ตรงนั้นเสมอ',e:{ha:1},do:s=>{s.rej=[];s.wait=s.age}}),{c:()=>0,again:1,pre:s=>{s.sl.skn=Math.round(s.sk)}});
+D('gfac',[21,75],'เรียนต่อ{glv}','อาจารย์ถามว่าคุณอยากรู้เรื่องอะไรมากพอจะอยู่กับมันอีกหลายปี',s=>{const l=s.glv||2,a=gradF(s,l),p=Math.max(.25,Math.min(.95,(l==2?.62:.5)+(s.sk-(l==2?58:70))/60));return a.map(k=>({t:facN(k),h:`${l==2?2:4} ปี · ปีละ ${money(feeOf(k,l))}`,p,no:degs(s).some(d=>d.f==k&&d.l>=l)?'จบระดับนี้แล้ว':(s.rej||[]).includes(k)?'ปีนี้ไม่ผ่าน':'',r:'กรรมการสามคนถามคุณสี่สิบนาที แล้วคนที่เงียบที่สุดก็พยักหน้า',e:{ha:5,sk:1},do:s=>{s.st0={f:k,l};s.nx='fund'},r2:'กรรมการขอบคุณที่คุณมา และขอให้ลองใหม่ปีหน้า',e2:{ha:-3},do2:s=>{(s.rej=s.rej||[]).push(k);s.nx='gfac'}})).concat({t:'ยังไม่เรียนตอนนี้',r:'คุณเก็บใบสมัครไว้ในลิ้นชักบนสุด',e:{ha:1},do:s=>{s.rej=[]}})},{c:()=>0,again:1,pre:s=>{s.sl.glv=DEGN[s.glv||2]}});
+const NIGHT=/^(biz|law|it|edu|art|sci|acc|eco|pol|soc|tour|lang|com|dat|ph|psy)$/;
 const enroll=(s,pay,pt)=>{const q=s.st0,F=FAC[q.f];if(nmd(s)){s.nomSt=1;nomLeave(1);say('มหาวิทยาลัยอยู่ในเมือง คุณเก็บของออกจากที่พักเร่ร่อน ไปเช่าห้องเล็ก ๆ ใกล้ที่เรียน',{key:1})}s.st={...q,y:0,d:[0,F[1],2,4][q.l]+(pt?1:0),pay,pt:pt?1:0,g:Math.max(2.2,Math.min(3.7,2.5+(s.sk-F[2])/45+(R()-.5)*.4))};delete s.st0;s.rej=[];s.hf=0;if(!pt&&s.job){s.exj=s.job;s.job=''}};
 D('fund',[18,75],'ใครจ่ายค่าเทอม','คณะ{fn} {fd} ค่าเทอมปีละ {fee}',s=>{const q=s.st0||{f:'art',l:1},fee=feeOf(q.f,q.l),w=s.job?'ต้องลาออกจากงานมาเรียนเต็มเวลา':'',nt=q.l>1||NIGHT.test(q.f);return[
  {t:'จ่ายเอง',h:w||'จ่ายทีละปี ถ้าปีไหนไม่พอจะกลายเป็นหนี้เรียน',need:FAC[q.f][3],r:'คุณจ่ายค่าเทอมแรก แล้วเก็บใบเสร็จไว้ในกระเป๋าเสื้อทั้งวัน',e:{ha:2},do:s=>enroll(s,'own')},
@@ -36,7 +37,7 @@ function eduYear(add,T){const q=S.st;if(!q)return;const fee=feeOf(q.f,q.l),F=FAC
  if(q.y<q.d)return;if(q.g<2&&q.d<F[1]+4){q.d++;say(`เกรดเฉลี่ย ${q.g.toFixed(2)} ยังไม่ถึง 2.00 คุณต้องเรียนเพิ่มอีกหนึ่งปี`,{key:1});T.ha-=5;return}
  S.deg=[...degs(S),{f:q.f,l:q.l,a:S.age,g:+q.g.toFixed(2)}];S.f.uni=1;S.st=null;S.rz=(S.rz||0)+[0,degs(S).length>1?.06:0,.12,.2][q.l]+(q.g>=3.5?.04:0);S.grad=q;S.wait=S.age}
 D('grad',[18,90],'วันรับปริญญา','{who}ถ่ายรูปให้คุณเบลอไปครึ่งหนึ่ง คุณจบ{dg} เกรดเฉลี่ย {gg}',s=>{const q=s.grad||{l:1,f:'art'};return[
- s.job?{t:'กลับไปทำงานเดิม ด้วยเงินเดือนใหม่',r:'หัวหน้าแปะสำเนาปริญญาของคุณไว้ในแฟ้ม แล้วขยับตัวเลขให้',e:{ha:7,fr:3}}:{t:'หางานตามสายที่เรียน',h:FAC[q.f][4].map(j=>WORK[j][0]).join(' '),r:'คุณแขวนชุดครุยไว้หลังประตู แล้วเปิดประกาศรับสมัครงาน',e:{ha:7,fr:3},do:s=>{s.nx='work'}},
+ s.job?{t:'กลับไปทำงานเดิม ด้วยเงินเดือนใหม่',r:'หัวหน้าแปะสำเนาปริญญาของคุณไว้ในแฟ้ม แล้วขยับตัวเลขให้',e:{ha:7,fr:3}}:{t:'หางานตามสายที่เรียน',h:jobsOf(q.f,q.l),r:'คุณแขวนชุดครุยไว้หลังประตู แล้วเปิดประกาศรับสมัครงาน',e:{ha:7,fr:3},do:s=>{s.nx='work'}},
  q.l<3&&{t:'เรียนต่อ'+DEGN[q.l+1],h:q.l<2?'อีก 2 ปี เงินเดือนสูงขึ้น เปิดทางเป็นนักวิจัย':'อีก 4 ปี เปิดทางเป็นอาจารย์มหาวิทยาลัย',r:'เพื่อน ๆ โยนหมวก คุณถือของคุณไว้ เพราะยังต้องใช้อีกรอบ',e:{ha:4,sk:2},do:s=>{s.glv=q.l+1;s.nx='gfac'}},
  s.nom&&s.nomOff&&{t:'กลับไปอยู่กับครอบครัวเร่ร่อน',h:'แล้วเลือกงานที่ใช้วิชานี้ที่นั่น',r:'คุณคืนกุญแจห้องเช่า แม่ถามคำแรกว่ากินอะไรมาหรือยัง คำที่สองว่าใบนี้แปลว่าอะไร',e:{ha:9,fr:6},do:s=>{nomBack();s.job='';s.nx='work'}},
  {t:'เรียนอีกคณะ',r:'ที่บ้านถามว่าล้อเล่นใช่ไหม คุณไม่ได้ล้อเล่น',e:{ha:3,sk:2},do:s=>{s.nx='fac'}},
@@ -44,7 +45,7 @@ D('grad',[18,90],'วันรับปริญญา','{who}ถ่ายรู
 DEC.work.a=[18,59];
 
 /* ---------- เรื่องระหว่างเรียน ครึ่งปีละหนึ่งเรื่อง ---------- */
-const UN=(id,t,x,ch,c,l=1)=>D(id,[17,75],t,x,ch,{uni:l,c:c||(()=>1)}),SK_=/med|nur|mt|pha|vet|sci/;
+const UN=(id,t,x,ch,c,l=1)=>D(id,[17,75],t,x,ch,{uni:l,c:c||(()=>1)}),SK_=/^(med|den|nur|mt|pha|vet|pt|rad|sci|env|fod)$/;
 UN('u_first','สัปดาห์แรก','ตึกทุกตึกหน้าตาเหมือนกัน คุณถือแผนที่กลับหัว และมีคนอีกสามคนทำแบบเดียวกัน',[
  {t:'ชวนทั้งสามคนหลงทางไปด้วยกัน',r:'คุณมาถึงห้องเรียนช้าสี่สิบนาที พร้อมเพื่อนสามคน',e:{fr:8,ha:4},do:s=>gp(s,-.03)},{t:'ถามทางรุ่นพี่',r:'รุ่นพี่เดินไปส่งถึงหน้าห้อง แล้วบอกด้วยว่าร้านไหนอร่อย',e:{fr:5,sk:1}},{t:'หาเองให้เจอ',r:'คุณเจอห้องเรียน และเจอห้องสมุดที่ไม่มีใครรู้จัก',e:{sk:4},do:s=>gp(s,.08)}],s=>s.st.y==0);
 UN('u_room','เพื่อนร่วมห้อง','เพื่อนร่วมห้องของคุณเปิดเพลงตอนตีสอง และหลับสนิทตอนเที่ยง',[

@@ -3,7 +3,7 @@ const FAMJ=[['farm','fish','shop','drive','build','factory'],['farm','shop','foo
 const jn=j=>WORK[j]?WORK[j][0]:j||'',jobOk=k=>!WORK[k]||(k!='farm'||!S.city)&&(!WORK[k][3]||WORK[k][3](S))&&!placeNo(S,k);
 const famJob=w=>{if(nmd(S)&&R()<.7)return nJob(S);const a=FAMJ[w??1].filter(jobOk);return a.length?pick(a):nmd(S)?nJob(S):'shop'};
 /* งานตามความรู้ของคนนั้น */
-const skJob=sk=>{if(nmd(S)&&R()<.7)return nJob(S);const a=Object.keys(WORK).filter(k=>WORK[k][2]<=sk&&jobOk(k)).sort((x,y)=>WORK[y][2]-WORK[x][2]);return pick(R()<.65?a.slice(0,5):a)};
+const skJob=sk=>{if(nmd(S)&&R()<.7)return nJob(S);const a=Object.keys(WORK).filter(k=>WORK[k][2]<=sk&&!(k in NEEDG)&&jobOk(k)).sort((x,y)=>WORK[y][2]-WORK[x][2]);return pick(R()<.65?a.slice(0,5):a)};
 const HOMEJ='ดูแลบ้าน',OLDJ=63;
 /* เติมข้อมูลที่ยังไม่มี ใช้กับเซฟเก่าได้ด้วย */
 function famFix(){
