@@ -7,13 +7,14 @@ const skJob=sk=>{if(nmd(S)&&R()<.7)return nJob(S);const a=Object.keys(WORK).filt
 const HOMEJ='ดูแลบ้าน',OLDJ=63;
 /* เติมข้อมูลที่ยังไม่มี ใช้กับเซฟเก่าได้ด้วย */
 function famFix(){
- if(S.nom&&!S.era)for(const k of['mom','dad'])if(S[k]&&!S[k].j)S[k]={j:NM[S.nom].sea?'dive':'herd'};
+ if(S.nom&&!S.era)for(const k of['mom','dad'])if(S[k]&&!S[k].j)S[k]={...S[k],j:NM[S.nom].sea?'dive':'herd'};
  if(!S.mom&&!S.dad&&S.sibs&&!S.kids.length&&!S.mate&&!S.pal)return;
- if(S.era){const J=ER().jobs;if(S.mom&&!S.mom.j)S.mom={j:'ทำงานในบ้านและตลาด'};if(S.dad&&!S.dad.j)S.dad={j:pick(J)};if((S.f.mate||S.mate)&&!S.pj)S.pj=pick(J)}
- else{if(S.mom&&!S.mom.j)S.mom={j:R()<.14?HOMEJ:famJob(S.w)};if(S.dad&&!S.dad.j)S.dad={j:R()<.04?HOMEJ:famJob(S.w)};
+ if(S.era){const J=ER().jobs;if(S.mom&&!S.mom.j)S.mom={...S.mom,j:'ทำงานในบ้านและตลาด'};if(S.dad&&!S.dad.j)S.dad={...S.dad,j:pick(J)};if((S.f.mate||S.mate)&&!S.pj)S.pj=pick(J)}
+ else{if(S.mom&&!S.mom.j)S.mom={...S.mom,j:R()<.14?HOMEJ:famJob(S.w)};if(S.dad&&!S.dad.j)S.dad={...S.dad,j:R()<.04?HOMEJ:famJob(S.w)};
   if(S.mate&&!S.mate.j)S.mate.j=skJob(Math.max(12,Math.min(90,S.sk-22+R()*36)))}
  if(!S.sibs){S.sibs=[];for(let i=0;i<S.sib;i++){const g=i?(R()<.5?'f':'m'):S.seed%2?'m':'f';S.sibs.push({n:'',g,d:2+i*3})}}
- for(const b of S.sibs){if(!b.n){const no=S.sibs.map(x=>x.n);for(let i=0;i<9&&(!b.n||no.includes(b.n));i++)b.n=newName(b.g)}if(!b.j&&S.age+b.d>=19)b.j=S.era?pick(ER().jobs):famJob(Math.max(0,Math.min(4,(S.w??1)+pick([-1,0,0,1]))))}
+ for(const b of S.sibs){if(!b.n){const no=S.sibs.map(x=>x.n);for(let i=0;i<9&&(!b.n||no.includes(b.n));i++)b.n=newName(b.g)}if(!b.j&&S.age+b.d>=19)b.j=b.jj?b.jj:S.era?pick(ER().jobs):famJob(Math.max(0,Math.min(4,(S.w??1)+pick([-1,0,0,1]))))}
+ heirOld();for(const[k,g]of[['mom','f'],['dad','m']])if(S[k]&&!S[k].n)S[k].n=newName(g);
  if(S.pal&&S.age>=21&&(!S.palj||S.palj[0]!=S.pal))S.palj=[S.pal,S.era?pick(ER().jobs):skJob(15+R()*65)];
  if(S.kids.length)S.f.kid=1;for(const k of S.kids){if(k.u==null)k.u=R()<Math.min(.85,.15+(S.w??1)*.1+S.sk/300)?1:0;if(!k.j&&k.a>workAt(k))kidJob(k)}}
 const workAt=k=>k.u?22:18,kidJob=k=>{k.j=skJob(k.u?56+R()*30:12+R()*36);k.h=R()<.15?0:.05+R()*.08};

@@ -58,7 +58,7 @@ const hasCondo=s=>lvl(s)>1,HM=s=>{const c=ctOf(s);return c?[,.65,1,1.4][c.z]:1};
 const mpay=()=>S.mp||price(52000),mdebt=()=>(S.mort||0)*mpay()*.8;
 const homeK=s=>s.f.house?(s.home||{}).k||'house':(s.home||{}).k||'born',homeN=()=>({condo:'คอนโด',old:'บ้านเดิมของครอบครัว'})[homeK(S)]||'บ้าน';
 /* ข้อความบอกที่อยู่ปัจจุบัน */
-const homeTxt=()=>{if(nmd(S))return nmTxt();const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'?'บ้านของตัวเอง'+w:k=='condo'?'คอนโดของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
+const homeTxt=()=>{if(S.hl)return'ไม่มีบ้าน นอน'+S.hl.pl;if(nmd(S))return nmTxt();if((S.home||{}).k=='kin'&&!S.f.house)return'อยู่ที่'+S.home.w;const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'?'บ้านของตัวเอง'+w:k=='condo'?'คอนโดของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
 /* บ้านหลังเดิม: ขาย หรือเก็บไว้ปล่อยเช่า */
 const canLet=()=>S.f.house&&!S.mort&&(S.as||[]).length<9;
 function leaveHome(let_){if(!S.f.house)return;const n=homeN(),v=S.hv||0;

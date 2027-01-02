@@ -9,7 +9,7 @@ const FAC={med:['แพทยศาสตร์',6,68,52000,['doc']],pha:['เ�
 const NEEDF={doc:'med',pharm:'pha',vet:'vet',nurse:'nur',lab:'mt',eng:'eng',teach:'edu sci art',law:'law'},NEEDL={res:2,prof:3},NEEDG={};
 const DEGN=['','ปริญญาตรี','ปริญญาโท','ปริญญาเอก'],degs=s=>s.deg||[],hasL=(s,l)=>degs(s).some(d=>d.l>=l),facN=k=>FAC[k][0];
 /* เซฟเก่าที่จบก่อนมีคณะ ให้ทำงานเดิมได้เหมือนเดิม */
-const degG=(s,k)=>degs(s).some(d=>d.l>1&&NEEDG[k].split(' ').includes(d.f));
+const degG=(s,k)=>degs(s).some(d=>d.l>=Math.max(2,jlev(k))&&NEEDG[k].split(' ').includes(d.f));
 const degOk=(s,k)=>NEEDG[k]?degG(s,k):NEEDL[k]?hasL(s,NEEDL[k]):!NEEDF[k]||(s.f.uni&&!degs(s).length)||degs(s).some(d=>NEEDF[k].split(' ').includes(d.f));
 const inField=(s,k)=>NEEDG[k]?degG(s,k):degs(s).some(d=>FAC[d.f][4].includes(k))||NEEDL[k]&&hasL(s,NEEDL[k]);
 const feeOf=(f,l)=>price(FAC[f][3]*[0,1,1.3,.8][l]),gp=(s,v)=>{if(s.st)s.st.g=Math.max(1.4,Math.min(4,s.st.g+v))};

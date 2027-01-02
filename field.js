@@ -29,7 +29,7 @@ D('fac2',[18,75],'เลือกคณะ','{fgn} ความรู้ขอ�
 const LICF=/^(med|den|pha|vet|nur|mt|pt|rad|avi|mar)$/;
 const gradF=(s,l)=>{const own=[...new Set(degs(s).filter(d=>l==2||d.l>=2).map(d=>d.f))],rel=l==2?own.flatMap(f=>(FG.find(g=>g[1].includes(f))||[0,[]])[1]).filter(k=>!LICF.test(k)).sort((a,b)=>FAC[a][2]-FAC[b][2]):[];return[...new Set([...own.slice(-3),l==2?'biz':'sci',...rel.reverse()])].slice(0,6)};
 /* งานที่ปริญญาใบนี้เปิดให้ ใช้เขียนใต้ปุ่มวันรับปริญญา */
-const jobsOf=(f,l)=>[...(l>1?Object.keys(NEEDG).filter(k=>NEEDG[k].split(' ').includes(f)):[]),...(l>2?['prof']:[]),...FAC[f][4],...(l>1?['res']:[])].slice(0,3).map(k=>WORK[k][0]).join(' ');
+const jobsOf=(f,l)=>[...(l>1?Object.keys(NEEDG).filter(k=>NEEDG[k].split(' ').includes(f)&&jlev(k)<=l).sort((a,b)=>jlev(b)-jlev(a)||WORK[b][1]-WORK[a][1]):[]),...(l>2?['prof']:[]),...FAC[f][4],...(l>1?['res']:[])].slice(0,3).map(k=>WORK[k][0]).join(' ');
 /* เมืองในประเทศนี้ที่มีงานนี้ให้ทำ */
 const cityFor=(s,k)=>{const a=(CT[s.c]||[]).map((c,i)=>({...c,i})).filter(c=>c.n!=s.at&&c.z>=(TOWN[k]||1)&&(!/^(fish|sailor)$/.test(k)||/coast|rice|tropic/.test(c.b)));a.sort((x,y)=>x.z-y.z);return a[0]};
 
