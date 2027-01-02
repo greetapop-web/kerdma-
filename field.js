@@ -23,7 +23,7 @@ Object.assign(CAR,{dent:[['คลินิกทันตกรรม',1300000,.
 /* ---------- เลือกคณะ: เลือกสายก่อน แล้วจึงเลือกคณะ ---------- */
 const FACN=Object.keys(FAC).length;
 const stay_={t:'ยังไม่เรียนตอนนี้',r:'คุณปิดสมุดรายชื่อคณะ แล้วบอกตัวเองว่ามันยังอยู่ตรงนั้นเสมอ',e:{ha:1},do:s=>{s.rej=[];s.wait=s.age}},facCh=DEC.fac.ch;
-D('fac',[18,75],'อยากเรียนสายไหน',`มีให้เลือก ${FACN} คณะ แบ่งเป็นห้าสาย ความรู้ของคุณตอนนี้ {skn}`,()=>FG.map(([n,l],i)=>({t:n,h:l.slice(0,2).map(facN).join(' ')+` และอีก ${l.length-2} คณะ`,r:pick(['คุณเปิดไปหน้าที่มุมกระดาษพับอยู่ก่อนแล้ว','คุณลากนิ้วลงมาตามรายชื่อ แล้วหยุดอยู่ตรงสายนี้']),e:{},do:s=>{s.fg=i;s.nx='fac2'}})).concat(stay_),{c:()=>0,again:1,pre:s=>{s.sl.skn=Math.round(s.sk)}});
+D('fac',[18,75],'อยากเรียนสายไหน',`มีให้เลือก ${FACN} คณะ แบ่งเป็นห้าสาย จบแล้วได้ปริญญาของ{cnm} ความรู้ของคุณตอนนี้ {skn}`,()=>FG.map(([n,l],i)=>({t:n,h:l.slice(0,2).map(facN).join(' ')+` และอีก ${l.length-2} คณะ`,r:pick(['คุณเปิดไปหน้าที่มุมกระดาษพับอยู่ก่อนแล้ว','คุณลากนิ้วลงมาตามรายชื่อ แล้วหยุดอยู่ตรงสายนี้']),e:{},do:s=>{s.fg=i;s.nx='fac2'}})).concat(stay_),{c:()=>0,again:1,pre:s=>{s.sl.skn=Math.round(s.sk);s.sl.cnm=C[s.c].name}});
 D('fac2',[18,75],'เลือกคณะ','{fgn} ความรู้ของคุณตอนนี้ {skn}',s=>{const l=FG[s.fg||0][1],all=Object.keys(FAC),a=facCh(s);return l.map(k=>a[all.indexOf(k)]).concat({t:'ดูสายอื่น',r:'คุณเปิดหน้าถัดไป',e:{},do:s=>{s.nx='fac'}},stay_)},{c:()=>0,again:1,pre:s=>{s.sl.skn=Math.round(s.sk);s.sl.fgn=FG[s.fg||0][0]}});
 /* ป.โท: คณะที่จบมา และคณะในสายเดียวกันที่ไม่ต้องใช้พื้นวิชาชีพ */
 const LICF=/^(med|den|pha|vet|nur|mt|pt|rad|avi|mar)$/;
@@ -36,9 +36,9 @@ const cityFor=(s,k)=>{const a=(CT[s.c]||[]).map((c,i)=>({...c,i})).filter(c=>c.n
 /* ---------- ย้ายเมืองแล้วงานเดิมล่ะ ---------- */
 const PORT=/^(write|trans|craft|music)$/,REMO=/^(dev|data|design|aieng|editor|analyst|acct|artd)$/,LICJ=/^(doc|dent|pharm|vet|nurse|lab|physio|xray|medphy|law|pilot|arch|capt|sailor|thera|psych)/,OWNJ=/^(shop|farm|fish|food)$/,cmCost=()=>price(bestV()?34000:42000);
 /* เรียกท้าย relo: จำที่ทำงานเดิมไว้ แล้วเปิดการ์ดให้เลือก */
-function moved_(s,c0,at0){if(s.era||s.sv||nmd(s)||!s.job)return;if(s.cm&&s.cm.c==s.c&&s.cm.at==s.at){delete s.cm;delete s.mv;say('คุณย้ายกลับมาอยู่เมืองเดียวกับที่ทำงาน ไม่ต้องเดินทางไกลอีกแล้ว',{key:1});return}if(c0==s.c&&at0==s.at)return;
+function moved_(s,c0,at0){if(s.era||s.sv||nmd(s)||!s.job||/^(thief|lead)/.test(s.job))return;if(s.cm&&s.cm.c==s.c&&s.cm.at==s.at){delete s.cm;delete s.mv;say('คุณย้ายกลับมาอยู่เมืองเดียวกับที่ทำงาน ไม่ต้องเดินทางไกลอีกแล้ว',{key:1});return}if(c0==s.c&&at0==s.at)return;
  s.mv=s.cm&&s.cm.c==s.c?{...s.cm}:{c:c0,at:at0,ab:c0!=s.c,j:s.job};if(s.cm&&s.cm.c!=s.c){s.mv.ab=1;delete s.cm}s.nx=s.nx||'mjob'}
-D('mjob',[16,95],'งานเดิมล่ะ','{mvx}',s=>{const j=s.job||'shop',v=s.mv||{at:'',ab:0},ab=v.ab,no=placeNo(s,j),here=s.at||'บ้านเกิด',old=v.at||'บ้านเกิด',n=WORK[j][0],end=s=>{delete s.mv},out=s=>{delete s.mv;delete s.cm;lose(s);s.wait=s.age;s.nx='work'},stay=s=>{delete s.mv;delete s.cm};return[
+D('mjob',[16,95],'งานเดิมล่ะ','{mvx}',s=>{const j=s.job||'shop',v=s.mv||{at:'',ab:0},ab=v.ab,no=placeNo(s,j)||(ab&&/^(sold|poli|gov|spy)$/.test(j)&&!isCit(s)?'ต้องเป็นพลเมืองของประเทศนี้ก่อน':''),here=s.at||'บ้านเกิด',old=v.at||'บ้านเกิด',n=WORK[j][0],end=s=>{delete s.mv},out=s=>{delete s.mv;delete s.cm;lose(s);s.wait=s.age;s.nx='work'},stay=s=>{delete s.mv;delete s.cm};return[
  PORT.test(j)?{t:'เอางานมาทำที่นี่',h:'งานแบบนี้ทำที่ไหนก็ได้',no,r:'คุณตั้งโต๊ะริมหน้าต่างบานใหม่ งานเหมือนเดิม แต่วิวไม่เหมือน',e:{ha:4},do:stay}
  :OWNJ.test(j)?{t:'เริ่มใหม่จากศูนย์ที่นี่',h:'งานเดิม แต่ยังไม่มีลูกค้าประจำ',no,cost:12000,r:'วันแรกมีลูกค้าสองคน คนหนึ่งเข้ามาถามทาง',e:{he:-2,sk:2,fr:2},do:s=>{stay(s);s.rz=Math.max(-.3,(s.rz||0)-.12)}}
  :ab&&LICJ.test(j)?{t:'สอบเทียบใบอนุญาตของที่นี่',h:`ยังได้เป็น${n}ต่อ`,no,cost:20000,p:Math.min(.85,.25+s.sk/180),r:'ข้อสอบเป็นอีกภาษา แต่ร่างกายคนกับตัวเลขเหมือนกันทั้งโลก คุณสอบผ่าน',e:{sk:5,ha:7,he:-2},do:stay,r2:'คุณสอบไม่ผ่านรอบนี้ ต้องหางานอื่นทำไปก่อน',e2:{ha:-6,sk:3},do2:out}

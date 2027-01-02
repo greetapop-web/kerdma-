@@ -3,7 +3,7 @@ const FAMJ=[['farm','fish','shop','drive','build','factory'],['farm','shop','foo
 const jn=j=>WORK[j]?WORK[j][0]:j||'',jobOk=k=>!WORK[k]||(k!='farm'||!S.city)&&(!WORK[k][3]||WORK[k][3](S))&&!placeNo(S,k);
 const famJob=w=>{if(nmd(S)&&R()<.7)return nJob(S);const a=FAMJ[w??1].filter(jobOk);return a.length?pick(a):nmd(S)?nJob(S):'shop'};
 /* งานตามความรู้ของคนนั้น */
-const skJob=sk=>{if(nmd(S)&&R()<.7)return nJob(S);const a=Object.keys(WORK).filter(k=>WORK[k][2]<=sk&&!(k in NEEDG)&&jobOk(k)).sort((x,y)=>WORK[y][2]-WORK[x][2]);return pick(R()<.65?a.slice(0,5):a)};
+const skJob=sk=>{if(nmd(S)&&R()<.7)return nJob(S);const a=Object.keys(WORK).filter(k=>WORK[k][2]<=sk&&!(k in NEEDG)&&!SPJ.test(k)&&jobOk(k)).sort((x,y)=>WORK[y][2]-WORK[x][2]);return pick(R()<.65?a.slice(0,5):a)};
 const HOMEJ='ดูแลบ้าน',OLDJ=63;
 /* เติมข้อมูลที่ยังไม่มี ใช้กับเซฟเก่าได้ด้วย */
 function famFix(){
@@ -17,7 +17,7 @@ function famFix(){
  heirOld();for(const[k,g]of[['mom','f'],['dad','m']])if(S[k]&&!S[k].n)S[k].n=newName(g);
  if(S.pal&&S.age>=21&&(!S.palj||S.palj[0]!=S.pal))S.palj=[S.pal,S.era?pick(ER().jobs):skJob(15+R()*65)];
  if(S.kids.length)S.f.kid=1;for(const k of S.kids){if(k.u==null)k.u=R()<Math.min(.85,.15+(S.w??1)*.1+S.sk/300)?1:0;if(!k.j&&k.a>workAt(k))kidJob(k)}}
-const workAt=k=>k.u?22:18,kidJob=k=>{k.j=skJob(k.u?56+R()*30:12+R()*36);k.h=R()<.15?0:.05+R()*.08};
+const workAt=k=>k.u?22:18,kidJob=k=>{k.j=skJob(k.u?56+R()*30+(k.dc&&eduT(k.dc)>eduT(S.c)?14:0):12+R()*36);k.h=R()<.15?0:.05+R()*.08};
 /* เงินที่คนในบ้านนำมารวมต่อปี */
 const mateIn=()=>S.mate.a>=OLDJ?wage(S.mate.j)*.35*.35:wage(S.mate.j)*.22,kidIn=k=>k.j&&k.h&&k.a<OLDJ?wage(k.j)*k.h*(k.gk?.6:1):0;
 const jobTxt=(j,a)=>!j?'':a>=OLDJ&&j!=HOMEJ?`เกษียณแล้ว เคยเป็น${WORK[j]?jn(j):`คน${jn(j)}`.replace('คนคน','คน')}`:jn(j);

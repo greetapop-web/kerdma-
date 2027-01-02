@@ -58,11 +58,11 @@ const hasCondo=s=>lvl(s)>1,HM=s=>{const c=ctOf(s);return c?[,.65,1,1.4][c.z]:1};
 const mpay=()=>S.mp||price(52000),mdebt=()=>(S.mort||0)*mpay()*.8;
 const homeK=s=>s.f.house?(s.home||{}).k||'house':(s.home||{}).k||'born',homeN=()=>({condo:'คอนโด',old:'บ้านเดิมของครอบครัว'})[homeK(S)]||'บ้าน';
 /* ข้อความบอกที่อยู่ปัจจุบัน */
-const homeTxt=()=>{if(S.hl)return'ไม่มีบ้าน นอน'+S.hl.pl;if(nmd(S))return nmTxt();if((S.home||{}).k=='kin'&&!S.f.house)return'อยู่ที่'+S.home.w;const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'?'บ้านของตัวเอง'+w:k=='condo'?'คอนโดของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
+const homeTxt=()=>{if(S.hd)return hdTxt();if(S.hl)return'ไม่มีบ้าน นอน'+S.hl.pl;if(nmd(S))return nmTxt();if((S.home||{}).k=='kin'&&!S.f.house)return'อยู่ที่'+S.home.w;const k=homeK(S),w=S.at?'ใน'+S.at:S.city?'ในเมือง':S.moved?'':'ใกล้บ้านเกิด';return k=='house'||k=='condo'?szN(k,hz_())+'ของตัวเอง'+w:k=='old'?'บ้านเดิมของครอบครัว':k=='rent'?(lvl(S)>1?'ห้องเช่า':'บ้านเช่า')+w:S.pl2};
 /* บ้านหลังเดิม: ขาย หรือเก็บไว้ปล่อยเช่า */
 const canLet=()=>S.f.house&&!S.mort&&(S.as||[]).length<9;
 function leaveHome(let_){if(!S.f.house)return;const n=homeN(),v=S.hv||0;
- if(let_&&canLet()){S.as.push({id:'room',k:'flat',n:`${n.slice(0,5)=='บ้านเ'?'บ้าน':n}${S.at?'ใน'+S.at:'หลังเก่า'}ให้เช่า`,v,c:v,b:S.age,q:.6,y:.047});say(`คุณปล่อย${n}ให้คนอื่นเช่า และเขียนวิธีเปิดก๊อกน้ำที่ฝืดไว้ให้หนึ่งแผ่น`)}
+ if(let_&&canLet()){S.as.push({id:'room',k:'flat',n:`${n.slice(0,5)=='บ้านเ'?'บ้าน':n}${S.at?'ใน'+S.at:'หลังเก่า'}ให้เช่า`,v,c:v,b:S.age,q:.6,y:.047});nthFix();say(`คุณปล่อย${n}ให้คนอื่นเช่า และเขียนวิธีเปิดก๊อกน้ำที่ฝืดไว้ให้หนึ่งแผ่น`)}
  else{const g=Math.max(0,v-mdebt());S.m+=g;say(`คุณขาย${n}หลังเดิม แล้วเดินดูทุกห้องอีกรอบก่อนคืนกุญแจ`,{key:1,d:'เงิน +'+money(rd(g))})}
  delete S.f.house;S.hv=0;S.mort=0;S.mp=0;S.home={k:'rent'}}
 function getHome(k,base,loan){if(nmd(S))nomLeave(1);const m=HM(S);leaveHome(0);S.f.house=1;S.home={k};S.hv=price(base*m);if(loan){S.mort=15;S.mp=price(base*m*.058)}}
@@ -71,7 +71,7 @@ function relo(s,k,i,how){const c0=s.c,at0=s.at||'';
  if(k!=s.c){const vv=(s.veh||[]).reduce((x,v)=>x+v.v*.85,0);if(vv){s.m+=vv;s.veh=[];say(`คุณขายพาหนะทั้งหมดก่อนย้ายประเทศ ได้เงินมา ${short(vv)}`)}const fx=(s.as||[]).filter(a=>/shop|herd|field|ride|boat/.test(a.k));if(fx.length){const v=fx.reduce((x,a)=>x+a.v*.9,0);s.m+=v;s.as=s.as.filter(a=>!fx.includes(a));say(`คุณขาย${fx.map(a=>a.n).join(' ')}ก่อนย้าย ได้เงินมา ${short(v)}`)}}
  leaveHome(how=='let');const L=[,-.1,0,.12],a=L[lvl(s)];s.c=k;s.moved=k!=s.c0?1:0;s.hs=C[k].hs;
  if(i==null&&k==s.c0){s.at='';s.city=s.city0||0;s.pl2=s.pl0;s.home={k:'born'}}else{const c=CT[k][i||0];s.at=c.n;s.city=c.z>1?1:0;s.home={k:'rent'}}
- s.rz=Math.max(-.3,(s.rz||0)+L[lvl(s)]-a);place(s);moved_(s,c0,at0)}
+ s.rz=Math.max(-.3,(s.rz||0)+L[lvl(s)]-a);place(s);resid(s,c0);moved_(s,c0,at0)}
 
 /* ---------- ซื้อบ้านหรือคอนโด ---------- */
 DEC.house.t='ที่อยู่ที่มีชื่อคุณ';DEC.house.x='{hx}';DEC.house.again=1;
@@ -89,7 +89,7 @@ delete LATER['house:3'];
 /* ---------- หน้าย้ายเมืองหรือประเทศ ---------- */
 let gv={r:-1,c:'',i:''};
 const goCost=k=>price(k==S.c?9000:regOf(k)==regOf(S.c)?40000:60000);
-const visa=k=>k==S.c||k==S.c0?1:C[k].w<C[S.c].w*1.3?.95:Math.max(.45,Math.min(.92,.42+S.sk/220+(S.job&&WORK[S.job][2]>=56?.12:0)-(S.age>55?.1:0)));
+const visa=k=>k==S.c||(S.cits||[S.c0]).includes(k)?1:C[k].w<C[S.c].w*1.3?.95:Math.max(.45,Math.min(.92,.42+S.sk/220+(S.job&&WORK[S.job][2]>=56?.12:0)-(S.age>55?.1:0)));
 const vTxt=p=>p==1?'ไม่ต้องใช้วีซ่า':p>.85?'โอกาสผ่านสูงมาก':p>.6?'โอกาสผ่านค่อนข้างมาก':'โอกาสผ่านครึ่งต่อครึ่ง',zTxt=z=>['','เมืองเล็ก เงียบ ๆ','เมืองกลาง มีคอนโด','เมืองใหญ่ มีคอนโด'][z];
 function goShow(){
  const bt=(g,n,a,b,no)=>`<button data-g="${g}"${no?` aria-disabled="true" data-why="${esc(whyT(no))}"`:''}><b>${esc(n)}</b><small>${esc(a)}</small>${no||b?`<small>${esc(no||b)}</small>`:''}</button>`,mth=k=>short(C[k].w*USD),back='<button class="btn" data-g="b" style="margin-top:10px">กลับ</button>';let h='';

@@ -1,0 +1,21 @@
+/* ปริญญาของประเทศที่เรียน การสอบแข่งขันเข้าทำงาน และการขอเป็นพลเมือง
+   ระดับการยอมรับของปริญญาและจำนวนปีที่ต้องอยู่ เป็นค่าที่ตั้งเพื่อเกม ของจริงต่างกันไปตามกฎหมายแต่ละประเทศ */
+const ET3=/^(us|uk|ca|au|de|fr|jp|kr)$/,ET2=/^(cn|it|es|pl|ru|my|th|tr|br|mx|ar|za|in|sa|co|kz)$/,eduT=c=>ET3.test(c)?3:ET2.test(c)?2:1;
+const degFor=(s,k)=>{const d=degs(s),f=NEEDG[k]||NEEDF[k],a=f?d.filter(x=>f.split(' ').includes(x.f)):d;return(a.length?a:d).slice().sort((x,y)=>eduT(y.c||s.c0)-eduT(x.c||s.c0)||y.g-x.g)[0]};
+const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h%100};
+/* 0 = รับเลย หรือไม่ต้องสอบ · มากกว่า 0 = โอกาสสอบติด */
+function examP(s,k){if(nmd(s)||s.era||!(NEEDF[k]||NEEDG[k]||NEEDL[k]||/^(gov|office|poli)$/.test(k)))return 0;const d=degFor(s,k);if(d&&(eduT(d.c||s.c0)>eduT(s.c)||d.g>=3.7))return 0;if(hsh(k+s.c+(s.at||'')+Math.floor(s.age/2))>[,25,38,50][lvl(s)])return 0;return Math.max(.2,Math.min(.9,.42+(s.sk-WORK[k][2])/90+((d?d.g:2.6)-2.8)*.16+(s.exf||0)*.1))}
+const exTxt=(s,k)=>{const d=degFor(s,k),p=examP(s,k);if(p)return`คนสมัครเยอะ ต้องสอบ โอกาส${p>.7?'มาก':p>.45?'ครึ่งต่อครึ่ง':'น้อย'} `;if(d&&inField(s,k)&&(d.c||s.c0)!=s.c&&eduT(d.c||s.c0)>eduT(s.c))return`รับเลย เพราะจบจาก${C[d.c||s.c0].name} `;if(d&&inField(s,k)&&d.g>=3.7)return'รับเลย เพราะเกรดดีมาก ';return''};
+const exAdd=(s,o)=>{const p=examP(s,o.job);return p?{...o,p,r2:pick(['ประกาศรายชื่อหนึ่งหน้า คุณอ่านสามรอบ ไม่มีชื่อคุณ','คุณได้ลำดับที่ 41 เขารับ 40 คน']),e2:{ha:-5,sk:3},do2:s=>{s.exf=Math.min(4,(s.exf||0)+1);s.wait=s.age}}:o};
+/* ---------- พลเมือง ---------- */
+const isCit=s=>(s.cits||[s.c0]).includes(s.c),CY={it:10,es:10,sa:10,kr:5,jp:5,ch:10},citY=s=>Math.max(2,(CY[s.c]||5)-(s.refg?2:0)),livY=s=>s.cs&&s.cs.c==s.c?s.age-s.cs.a:0,SGL=/^(jp|cn|in|id|my|np|sa|kz|la|mm|et|uz)$/;
+const citNo=s=>{const n=citY(s)-livY(s);return n>0?`ต้องอยู่ครบ ${citY(s)} ปี เหลืออีก ${n} ปี`:recNo(s)?'มีประวัติคดี ยังยื่นไม่ได้':s.citx&&s.age-s.citx<1?'ปีนี้ยื่นไปแล้ว':''};
+K('cit','out','ยื่นขอเป็นพลเมือง',[16,95],0,10,0,{open:'citz',c:s=>!s.era&&!s.sv&&s.c&&!isCit(s),no:citNo});
+D('citz',[16,95],'กระดาษที่มีตราประทับ','คุณอยู่{cin}มา {ciy} ปีแล้ว ตอนนี้ยื่นขอเป็นพลเมืองได้ {ciz}',s=>{const p=Math.min(.95,.4+s.sk/260+skx(s,'lang')*.05+(s.job?.1:0)+(s.refg?.1:0)),win=s=>{s.cits=SGL.test(s.c)?[s.c]:[...new Set([...(s.cits||[s.c0]),s.c])];s.citx=s.age;say(`คุณเป็นพลเมืองของ${C[s.c].name}แล้ว มีสิทธิ์สมัครงานราชการ ลงเลือกตั้ง และกลับเข้าประเทศได้โดยไม่ต้องขอวีซ่า`,{key:1})},no=s=>{s.citx=s.age};return[{t:'อ่านหนังสือแล้วไปสอบเอง',cost:6000,p,r:'ข้อสุดท้ายถามว่าแม่น้ำสายไหนยาวที่สุด คุณตอบได้ทันที เพราะเคยตกลงไป',e:{ha:12,fr:6,sk:4},do:win,r2:'คุณตอบผิดเกินไปสองข้อ เจ้าหน้าที่บอกว่ามาใหม่ปีหน้าได้',e2:{ha:-5,sk:3},do2:no},{t:'จ้างคนช่วยเตรียมเอกสารและติวสอบ',cost:38000,p:Math.min(.97,p+.2),r:'คุณสาบานตนพร้อมคนอีกสามสิบคนจากสิบเก้าประเทศ ทุกคนร้องเพลงผิดจังหวะพร้อมกัน',e:{ha:13,fr:7},do:win,r2:'เอกสารแผ่นหนึ่งหมดอายุไปสองวัน',e2:{ha:-6},do2:no},{t:'ยังไม่ยื่นตอนนี้',r:'คุณเก็บแบบฟอร์มไว้กับหนังสือเดินทางเล่มเดิม',e:{ha:1},do:s=>{s.citq=s.c}}]},{main:1,again:1,c:s=>!s.era&&!s.sv&&s.age>=18&&!isCit(s)&&!citNo(s)&&s.citq!=s.c&&!(s.citx&&s.age-s.citx<3),pre:s=>{s.sl.cin=C[s.c].name;s.sl.ciy=livY(s);s.sl.ciz=SGL.test(s.c)?'แต่ต้องสละสัญชาติเดิม':'และถือสัญชาติเดิมต่อได้'}});
+/* เรียกท้าย relo */
+function resid(s,c0){if(s.c==c0)return;if(s.cs&&s.cs.c==s.c)return;s.cs={c:s.c,a:s.age};s.exf=0}
+const citInfo=()=>S.era||!S.c||S.c==S.c0&&isCit(S)?'':`<p class="who">${isCit(S)?`คุณเป็นพลเมืองของ${C[S.c].name}`:`สถานะ: ผู้พำนักใน${C[S.c].name}มา ${livY(S)} ปี ${citNo(S)?citNo(S)+'จึงขอเป็นพลเมืองได้':'ยื่นขอเป็นพลเมืองได้แล้ว'}`}</p>`;
+/* ลูก: ปริญญาของประเทศที่เรียน */
+const kidAb=s=>eduT(s.c)==3?'':['us','uk','jp','de','au','ca','fr','kr'][hsh(s.n+(s.sl.ku||''))%8];
+{const f=DEC.kiduni.ch,base=typeof f=='function'?f:()=>f;DEC.kiduni.ch=s=>{const x=kidAb(s),a=base(s).map(c=>({...c,do:z=>{const k=kuO(z);if(k)k.dc=z.c;c.do&&c.do(z)}}));return x?[a[0],{t:`ส่งไปเรียนที่${C[x].name}`,h:`ค่าใช้จ่ายราว 3 เท่า ได้ปริญญาของ${C[x].name}`,r:'ที่สนามบิน {ku} หันมาโบกมือสามครั้ง ครั้งที่สามคุณไม่เห็นแล้ว เพราะตามัว',e:{fr:4,ha:4,sk:1},do:z=>{const k=kuO(z);if(k)k.dc=x;kuPay(z,3,10)}},...a.slice(1)]:a}}
+const kidDeg=k=>k.dc&&k.u&&k.a>=(k.ue||22)?` จบจาก${C[k.dc].name}`:'';

@@ -35,7 +35,7 @@ function eduYear(add,T){const q=S.st;if(!q)return;const fee=feeOf(q.f,q.l),F=FAC
  if(q.pay=='own'){if(S.m>=fee)add('ค่าเทอม',-fee);else{S.debt=(S.debt||0)+fee;say(`ปีนี้เงินไม่พอจ่ายค่าเทอม กลายเป็นหนี้เรียน ${money(fee)}`)}}if(q.pay=='loan')S.debt=(S.debt||0)+fee;if(q.pay=='work'){T.he-=1.6;q.g-=.04}
  gp(S,(S.sk-F[2]-(q.l-1)*8)/420+n*.07-(q.pt?.03:0)+(R()-.5)*.24);
  if(q.y<q.d)return;if(q.g<2&&q.d<F[1]+4){q.d++;say(`เกรดเฉลี่ย ${q.g.toFixed(2)} ยังไม่ถึง 2.00 คุณต้องเรียนเพิ่มอีกหนึ่งปี`,{key:1});T.ha-=5;return}
- S.deg=[...degs(S),{f:q.f,l:q.l,a:S.age,g:+q.g.toFixed(2)}];S.f.uni=1;S.st=null;S.rz=(S.rz||0)+[0,degs(S).length>1?.06:0,.12,.2][q.l]+(q.g>=3.5?.04:0);S.grad=q;S.wait=S.age}
+ S.deg=[...degs(S),{f:q.f,l:q.l,a:S.age,c:S.c,g:+q.g.toFixed(2)}];S.f.uni=1;S.st=null;S.rz=(S.rz||0)+[0,degs(S).length>1?.06:0,.12,.2][q.l]+(q.g>=3.5?.04:0);S.grad=q;S.wait=S.age}
 D('grad',[18,90],'วันรับปริญญา','{who}ถ่ายรูปให้คุณเบลอไปครึ่งหนึ่ง คุณจบ{dg} เกรดเฉลี่ย {gg}',s=>{const q=s.grad||{l:1,f:'art'};return[
  s.job?{t:'กลับไปทำงานเดิม ด้วยเงินเดือนใหม่',r:'หัวหน้าแปะสำเนาปริญญาของคุณไว้ในแฟ้ม แล้วขยับตัวเลขให้',e:{ha:7,fr:3}}:{t:'หางานตามสายที่เรียน',h:jobsOf(q.f,q.l),r:'คุณแขวนชุดครุยไว้หลังประตู แล้วเปิดประกาศรับสมัครงาน',e:{ha:7,fr:3},do:s=>{s.nx='work'}},
  q.l<3&&{t:'เรียนต่อ'+DEGN[q.l+1],h:q.l<2?'อีก 2 ปี เงินเดือนสูงขึ้น เปิดทางเป็นนักวิจัย':'อีก 4 ปี เปิดทางเป็นอาจารย์มหาวิทยาลัย',r:'เพื่อน ๆ โยนหมวก คุณถือของคุณไว้ เพราะยังต้องใช้อีกรอบ',e:{ha:4,sk:2},do:s=>{s.glv=q.l+1;s.nx='gfac'}},
@@ -118,7 +118,7 @@ K('hang','edu','นั่งโรงอาหารกับเพื่อน'
 K('act1','edu','ทำกิจกรรมมหาวิทยาลัย',[17,76],300,16,[[3,'คุณแบกโต๊ะยี่สิบตัว และได้เสื้อหนึ่งตัวที่จะใส่นอนไปอีกสิบปี',{fr:6,ha:4}],[2,'งานเริ่มช้าไปสองชั่วโมง ไม่มีใครสังเกตเลย',{ha:4,sk:2}]],{c:inU});
 K('tutf','edu','ติวให้เพื่อน',[17,76],0,12,[[3,'เพื่อนสอบผ่านทั้งโต๊ะ และคุณได้คะแนนสูงที่สุดในโต๊ะ',{fr:5,sk:3},{do:s=>s.sty=(s.sty||0)+.6}]],{c:inU,s:'kind'});
 K('dropu','edu','เลิกเรียนกลางคัน',[17,76],0,8,[[1,'คุณคืนบัตรนักศึกษาที่เคาน์เตอร์ เจ้าหน้าที่ถามว่าแน่ใจไหม แล้วเลื่อนกล่องทิชชูมาให้',{ha:-3},{do:s=>{s.st=null;s.wait=s.age}}]],{c:inU,ask:1});
-const eduInfo=()=>{if(S.era||S.age<17)return'';const q=S.st,d=degs(S);return q?`<p class="who"><b class="up">${esc(stTxt())} จาก ${q.d} ปี</b> เกรดเฉลี่ย ${q.g.toFixed(2)} · ${{own:'จ่ายเองปีละ '+money(feeOf(q.f,q.l)),fam:'ครอบครัวส่งเรียน',sch:'ได้ทุนเรียน',loan:'กู้เรียน',work:'ทำงานส่งตัวเอง'}[q.pay]}</p>`:d.length?`<p class="who">จบแล้ว: ${d.map(x=>DEGN[x.l]+' '+facN(x.f)).join(', ')}</p>`:''};
+const eduInfo=()=>{if(S.era||S.age<17)return'';const q=S.st,d=degs(S);return q?`<p class="who"><b class="up">${esc(stTxt())} จาก ${q.d} ปี</b> เกรดเฉลี่ย ${q.g.toFixed(2)} · ${{own:'จ่ายเองปีละ '+money(feeOf(q.f,q.l)),fam:'ครอบครัวส่งเรียน',sch:'ได้ทุนเรียน',loan:'กู้เรียน',work:'ทำงานส่งตัวเอง'}[q.pay]}</p>`:d.length?`<p class="who">จบแล้ว: ${d.map(x=>DEGN[x.l]+' '+facN(x.f)+(x.c?' ('+C[x.c].name+')':'')).join(', ')}</p>`:''};
 
 /* ---------- มรดก ---------- */
 const EST=[20000,260000,1500000,6000000,28000000];
